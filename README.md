@@ -4,6 +4,8 @@ Orangestar feat. 初音ミク的 Three.js 二次创作 PV。V4.6 以雨巷、海
 
 ## 观看和回听
 
+[V4.6.1](https://github.com/SomeVincentZyuMaths/orangestar-kaisei-pv/releases/tag/v4.6.1) 为蓝紫飞字版。相机、场景、飞字、纸飞机和判定交点均按 60 Hz 采样；固定歌词和部分图层来自 V4.4 的 30 Hz 印刷底稿。V4.6 另有运动补偿转换版，两者使用不同的渲染方式。
+
 [V4.6 Release](https://github.com/SomeVincentZyuMaths/orangestar-kaisei-pv/releases/tag/v4.6) 包含正片、只演奏三把吉他与估计贝斯的回听、三张投稿封面、参考素材和渲染输入备份。三个吉他声部依据財前瑞樹的 TAB，贝斯、鼓和人声曲线为分析结果。
 
 ## 重建 V4.6
@@ -22,6 +24,13 @@ uv run --no-project --with pillow python scripts/covers.py
 `reference-inputs.zip` 含音频、参考 MV、封面、歌词、吉他 PDF 和转换得到的 MIDI。`v46-render-inputs.zip` 含用来重合成的 V4.4 底稿、分析数据及字体。仓库只跟踪源码、依赖清单与说明。网易云音频及歌词获取入口为 `scripts/download_ncm.js`；从工程根执行 `node scripts/download_ncm.js 502455387`。也可通过恢复脚本按归档路径取回视频、歌词与 MIDI。
 
 ## 署名及权利
+
+重建 V4.6.1 时，先按上文恢复输入并安装 Three.js，再在项目根目录运行以下两条命令。单个镜头段完成后可以断点续渲；每次更改着色器或场景时使用新的工作目录。
+
+```powershell
+uv run --no-project python src/v4.6.1/plate.py "$work/native" src/v3/node_modules/three/build
+uv run --no-project --with av --with opencv-python-headless --with pillow --with pymupdf python -B src/v4.5/render.py "$work/native/world.mp4" "$work/native" --v461
+```
 
 《快晴》词曲为 Orangestar，本片使用初音ミク演唱版本。工程中的 IA 版 MV 用作视觉参考。三吉他扒谱作者为財前瑞樹。PV 制作署名为 GPT-6.2-Astra in Codex。原曲、录音、原 MV、美术、歌词、翻译、谱面及字体的版权归各自原作者或权利人所有。工程归档仅用于保存本次制作，素材再次使用或分发须遵循原权利人的授权。
 

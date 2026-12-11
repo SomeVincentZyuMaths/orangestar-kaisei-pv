@@ -23,11 +23,12 @@ def credit_card(root, lines):
 
 
 class ScoreAccents:
-    def __init__(self, root, work, frames, music, perf, lyrics):
+    def __init__(self, root, work, frames, music, perf, lyrics,fps=FPS):
         path = work/'tab.json'
         subprocess.run([sys.executable,str(root/'src/v4.3/read_tab.py'),str(path)],check=True)
         tab = json.loads(path.read_text(encoding='utf-8'))
-        times, top, source, vocal, oldinst, bottom, activity = layout(frames,music,perf,lyrics,tab)
+        self.fps=fps
+        times, top, source, vocal, oldinst, bottom, activity = layout(frames,music,perf,lyrics,tab,fps)
         join = ease(233.5,238.4,times)
         self.starts = top + np.rint(156*(1-join)+(vocal-source)*join).astype(int) + oldinst-vocal
         self.bottom = bottom
@@ -42,7 +43,7 @@ class ScoreAccents:
                 start = FIRST+beat*BEAT
                 end = start+duration*BEAT-2/((1840-266)/6.65)
                 y = 104-round(90*(pitch-low)/max(1,high-low))
-                for i in range(max(0,int(np.ceil(start*FPS))),min(frames,int(np.floor(end*FPS))+1)):
+                for i in range(max(0,int(np.ceil(start*fps))),min(frames,int(np.floor(end*fps))+1)):
                     self.events[i].append((lane,y,.58+.42*np.exp(-(times[i]-start)/.11)))
         axis = np.arange(-12,13)
         rr = axis[:,None]**2+axis[None,:]**2
@@ -54,7 +55,7 @@ class ScoreAccents:
             (251.6,260.9,credit_card(root,[(0,31,'#ffecd1','Guitar TAB　財前瑞樹'),(48,25,'#fff5e5','『快晴』三声部ギター TAB'),(105,30,'#e6f3ef','映像制作　GPT-6.2-Astra in Codex')]))]
 
     def draw(self, image, i):
-        t = i/FPS
+        t = i/self.fps
         if t >= 240.6:
             for start,end,(rgb,alpha) in self.cards:
                 if start <= t < end:

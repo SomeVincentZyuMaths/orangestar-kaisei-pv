@@ -19,7 +19,10 @@ parser.add_argument('work',type=Path)
 parser.add_argument('--preview',type=float,help='song time of a single preview frame')
 parser.add_argument('--plate-start',type=float,default=0,help='start time for a preview reel')
 parser.add_argument('--v46',action='store_true',help='use red world plate, intersection lighting and end credits')
+parser.add_argument('--v461',action='store_true',help='native 60fps violet-ink master')
 args=parser.parse_args()
+fps=60 if args.v461 else FPS
+args.v46=args.v46 or args.v461
 work=args.work.resolve()
 work.mkdir(parents=True,exist_ok=True)
 previous=root/'output/V4/V4.4'
@@ -40,7 +43,7 @@ times,top,source,vocal,oldinst,bottom,_=layout(frames,music,perf,lyrics,[[],[],[
 if args.v46:
     sys.path.insert(0,str(root/'src/v4.6'))
     from accents import ScoreAccents
-    accents=ScoreAccents(root,work,frames,music,perf,lyrics)
+    accents=ScoreAccents(root,work,frames*(fps//FPS),music,perf,lyrics,fps)
 width=1920
 cv2.setNumThreads(4)
 ink_lut=np.rint(np.interp(np.arange(256),[0,4,15,30,58,93,255],[0,0,35,104,208,255,255])).astype(np.uint8)
@@ -99,7 +102,20 @@ def score_layer(scene,score,i):
     return scene
 
 def composite(scene,score,i):
-    result=score_layer(scene,score,i)
+    index=i*FPS//fps
+    if args.v461 and i%2 and times[index]<238.4:
+        # The score scroll advances 236.69 px/s. Keep the labels and playhead fixed.
+        top_row=max(0,int(accents.starts[i-1]))
+        last_row=min(H,int(bottom[index]))
+        if last_row>top_row:
+            score=score.copy()
+            rows=score[top_row:last_row]
+            x=round(266+.385*(1840-266))
+            playhead=rows[:,x].copy()
+            rows[:,x-1:x+2]=rows[:,x+2:x+3]
+            rows[:,266:1836]=rows[:,270:1840].copy()
+            rows[:,x]=playhead
+    result=score_layer(scene,score,index)
     if args.v46:accents.draw(result,i)
     return result
 
@@ -114,25 +130,33 @@ def frame_at(path,seconds):
 
 def render():
     picture=work/'glass-picture.mp4'
-    cmd=['ffmpeg','-y','-v','error','-f','rawvideo','-pix_fmt','bgr24','-s','1920x1080','-r','30','-i','pipe:0',
+    cmd=['ffmpeg','-y','-v','error','-f','rawvideo','-pix_fmt','bgr24','-s','1920x1080','-r',str(fps),'-i','pipe:0',
          '-vf','scale=out_color_matrix=bt709:out_range=tv,format=yuv420p','-c:v','h264_nvenc','-preset','p5',
          '-rc','vbr','-cq','17','-b:v','0','-g','60','-color_primaries','bt709','-colorspace','bt709','-color_trc','bt709',str(picture)]
+    if args.v461:
+        start=cmd.index('-c:v')
+        end=cmd.index('-g')
+        cmd[start:end]=['-c:v','libx264','-threads','6','-preset','veryfast','-crf','17']
     with av.open(str(args.world)) as world,av.open(str(film)) as score:
         ws,ss=world.streams.video[0],score.streams.video[0]
-        assert ws.frames==ss.frames==frames and ws.width==ss.width==width and ws.height==ss.height==H
+        assert abs(ws.frames/fps-ss.frames/FPS)<.033 and ws.width==ss.width==width and ws.height==ss.height==H
         ws.thread_type=ss.thread_type='AUTO'
         proc=subprocess.Popen(cmd,stdin=subprocess.PIPE)
         try:
-            for i,(wf,sf) in enumerate(zip(world.decode(ws),score.decode(ss),strict=True)):
-                for f,st in ((wf,ws),(sf,ss)):
-                    assert abs(float(f.pts*st.time_base)-i/FPS)<.002
-                result=composite(wf.to_ndarray(format='bgr24'),sf.to_ndarray(format='bgr24'),i)
+            printed=score.decode(ss)
+            for i,wf in enumerate(world.decode(ws)):
+                if i%(fps//FPS)==0:
+                    sf=next(printed)
+                    assert abs(float(sf.pts*ss.time_base)-i/fps)<.002
+                    ink_frame=sf.to_ndarray(format='bgr24')
+                assert abs(float(wf.pts*ws.time_base)-i/fps)<.002
+                result=composite(wf.to_ndarray(format='bgr24'),ink_frame,i)
                 proc.stdin.write(memoryview(np.ascontiguousarray(result)))
-                if i%900==0:print('composited',i/FPS,'s',flush=True)
-            assert i+1==frames
+                if i%(30*fps)==0:print('composited',i/fps,'s',flush=True)
+            assert i+1==ws.frames
         finally:proc.stdin.close()
         if proc.wait():raise RuntimeError('Video encode failed')
-    version='4.6' if args.v46 else '4.5'
+    version='4.6.1' if args.v461 else '4.6' if args.v46 else '4.5'
     out=root/'output/V4'/('V'+version)
     out.mkdir(parents=True,exist_ok=True)
     for audio,title in [(film,'透光宽谱全片'),(audition,'三吉他与贝斯纯合成回听')]:
@@ -144,7 +168,7 @@ def render():
         subprocess.Popen('explorer.exe /select,"'+str(target)+'"')
 if args.preview is None:render()
 else:
-    i=round(args.preview*FPS)
+    i=round(args.preview*fps)
     clean=frame_at(args.world,args.preview-args.plate_start)
     result=composite(clean,frame_at(film,args.preview),i)
     cv2.imencode('.jpg',result,[cv2.IMWRITE_JPEG_QUALITY,96])[1].tofile(str(work/f'glass-{i}.jpg'))

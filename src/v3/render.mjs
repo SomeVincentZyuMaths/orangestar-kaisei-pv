@@ -154,8 +154,8 @@ if(annotated){
     fixedFiles.set('/'+name,path.join(art,name));
 }
 if(annotated && argv.includes('--world-plate'))fixedFiles.set('/lettering.js',path.join(here,'../v4.5/world.js'));
-if(annotated && argv.includes('--red-world-plate')){
-  fixedFiles.set('/lettering.js',path.join(here,'../v4.6/world.js'));
+if(annotated && (argv.includes('--red-world-plate')||argv.includes('--violet-world-plate'))){
+  fixedFiles.set('/lettering.js',path.join(here,argv.includes('--violet-world-plate')?'../v4.6.1/world.js':'../v4.6/world.js'));
   fixedFiles.set('/plate-base.js',path.join(here,'../v4.5/world.js'));
 }
 if(reels){
@@ -295,7 +295,8 @@ try{
       '--disable-backgrounding-occluded-windows','--disable-renderer-backgrounding','--no-first-run','--no-default-browser-check',
       '--disable-component-update','--disable-extensions','--disable-sync','--disable-crash-reporter','--disable-breakpad',
       '--user-data-dir='+path.join(temp,'browser'),'--disk-cache-dir='+path.join(temp,'disk-cache'),'--window-size=1280,720',base+'?key='+key];
-    if(process.platform==='win32')args.unshift('--use-angle=d3d11');
+    if(process.platform==='win32')args.unshift('--use-angle='+value('--angle','d3d11'));
+    if(argv.includes('--angle'))args.unshift('--enable-unsafe-swiftshader');
     browser=spawn(chrome,args,{stdio:'ignore',windowsHide:true});
     browser.on('error',rejectJob);browser.on('exit',code=>{if(!stopped&&!successful)rejectJob(Error('Chromium exited '+code));});
   }

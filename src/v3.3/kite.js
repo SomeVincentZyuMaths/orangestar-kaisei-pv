@@ -124,6 +124,12 @@ const fragment = `
     sungFace=mix(vec3(1.,.34,.29),vec3(.62,.037,.045),sun);
     roman=face;
     #endif
+    #ifdef VIOLET_AIR_INK
+    outline=mix(vec3(.037,.057,.12),vec3(.89,.94,.98),sun);
+    face=mix(vec3(.70,.76,.96),vec3(.15,.20,.42),sun);
+    sungFace=mix(vec3(.79,.84,1.),vec3(.19,.24,.49),sun);
+    roman=face;
+    #endif
     vec3 ink = mix(outline,mix(face,sungFace,(.65+.35*coastal)*highlight),m.r/cover);
     ink = mix(ink,roman,m.b/cover);
     ink *= 1.+.055*bend;

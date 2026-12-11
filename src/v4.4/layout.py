@@ -29,8 +29,8 @@ def presence(t, intervals, gap, lead, trail, adaptive=False):
         out=np.maximum(out,ease(left-.74,left,t)*(1-ease(right,right+.74,t)))
     return out
 
-def layout(frames,music,perf,lyrics,tab):
-    t=np.arange(frames)/FPS
+def layout(frames,music,perf,lyrics,tab,fps=FPS):
+    t=np.arange(frames)/fps
     # Source boundaries in the V4.3 rendered plate, including the V4.2 row collapse.
     intervals=[spans(((perf[:,0]>0)|(perf[:,1]>0))&(perf[:,2]>.32*255),100)
                +[(v['t0'],v['t1']) for v in lyrics]]
