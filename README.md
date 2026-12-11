@@ -29,6 +29,17 @@ Orangestar feat. 初音ミク的 Three.js 二次创作 PV。V4.6 以雨巷、海
 
 ## 观看和回听
 
+[V4.7 正片与回听](https://github.com/SomeVincentZyuMaths/orangestar-kaisei-pv/releases/tag/v4.7) 收紧了前奏编曲区，放大 0:41 左右主音吉他的击弦与勾弦起伏。尾奏将歌曲署名移到上方，谱面和混音电平随最后的音符与余响退场。[前奏和尾奏核对记录](docs/V4.7%20前奏吉他核对与尾奏.md)
+
+重建 V4.7 时，使用下文 V4.6 的素材、字体及分析数据，并将 V4.6.1 正片与回听分别命名为 `快晴 V4.6.1 - 透光宽谱全片.mp4` 和 `快晴 V4.6.1 - 三吉他与贝斯纯合成回听.mp4`，放在 `output/V4/V4.6.1`。在工程根目录执行以下命令。
+
+```powershell
+$work = 'D:/temp/codex/kaisei-v47'
+node src/v3/render.mjs --version 4.2 --apricot-world-plate --fps 60 --start 0 --end 55.766666667 --work-dir "$work/intro-reels" --out "$work/intro.mp4"
+node src/v3/render.mjs --version 4.2 --coda-world-plate --fps 60 --start 236.25 --end 264.308027 --work-dir "$work/reels" --out "$work/world.mp4"
+uv run --no-project --with av --with opencv-python-headless --with pillow --with pymupdf python -B src/v4.7/render.py $work
+```
+
 [V4.6.1](https://github.com/SomeVincentZyuMaths/orangestar-kaisei-pv/releases/tag/v4.6.1) 使用杏橙到奶白渐变的飞字。相机、场景、飞字、纸飞机和判定交点均按 60 Hz 采样；固定歌词和部分图层来自 V4.4 的 30 Hz 印刷底稿。V4.6 另有运动补偿转换版，两者使用不同的渲染方式。
 
 [V4.6 Release](https://github.com/SomeVincentZyuMaths/orangestar-kaisei-pv/releases/tag/v4.6) 包含正片、只演奏三把吉他与估计贝斯的回听、三张投稿封面、参考素材和渲染输入备份。三个吉他声部依据財前瑞樹的 TAB，贝斯、鼓和人声曲线为分析结果。

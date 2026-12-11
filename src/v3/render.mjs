@@ -158,6 +158,10 @@ if(annotated && (argv.includes('--red-world-plate')||argv.includes('--apricot-wo
   fixedFiles.set('/lettering.js',path.join(here,argv.includes('--apricot-world-plate')?'../v4.6.1/world.js':'../v4.6/world.js'));
   fixedFiles.set('/plate-base.js',path.join(here,'../v4.5/world.js'));
 }
+if(annotated && argv.includes('--coda-world-plate')){
+  fixedFiles.set('/lettering.js',path.join(here,'../v4.7/world.js'));
+  fixedFiles.set('/plate-base.js',path.join(here,'../v4.5/world.js'));
+}
 if(reels){
   fixedFiles.set('/chinese.ttf',path.resolve(value('--zh-font',process.env.KAISEI_ZH_FONT||'C:/Windows/Fonts/NotoSerifSC-VF.ttf')));
   await access(fixedFiles.get('/chinese.ttf'));
