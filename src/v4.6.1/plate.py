@@ -17,7 +17,7 @@ for index in plan:
     end=min(start+10,duration)
     path=work/f'shot-{index:02}.mp4'
     if path.exists():continue
-    cmd=['node','src/v3/render.mjs','--version','4.2','--violet-world-plate','--picture-reel','--fps','60',
+    cmd=['node','src/v3/render.mjs','--version','4.2','--apricot-world-plate','--picture-reel','--fps','60',
          '--start',str(start),'--end',str(end),'--three-dir',str(args.three.resolve()),
          '--work-dir',str(work/'capture'),'--out',str(path)]
     for attempt in range(3):

@@ -154,8 +154,8 @@ if(annotated){
     fixedFiles.set('/'+name,path.join(art,name));
 }
 if(annotated && argv.includes('--world-plate'))fixedFiles.set('/lettering.js',path.join(here,'../v4.5/world.js'));
-if(annotated && (argv.includes('--red-world-plate')||argv.includes('--violet-world-plate'))){
-  fixedFiles.set('/lettering.js',path.join(here,argv.includes('--violet-world-plate')?'../v4.6.1/world.js':'../v4.6/world.js'));
+if(annotated && (argv.includes('--red-world-plate')||argv.includes('--apricot-world-plate'))){
+  fixedFiles.set('/lettering.js',path.join(here,argv.includes('--apricot-world-plate')?'../v4.6.1/world.js':'../v4.6/world.js'));
   fixedFiles.set('/plate-base.js',path.join(here,'../v4.5/world.js'));
 }
 if(reels){

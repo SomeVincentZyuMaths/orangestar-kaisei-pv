@@ -17,7 +17,7 @@ export async function lettering(renderer,lines,aspect,scene,linearScene,redInk=f
       if(!kite.visible)continue;
       if(redInk && !kite.userData.redInk){
         kite.traverse(({material})=>{
-          if(material?.isShaderMaterial)material.defines[redInk==='violet'?'VIOLET_AIR_INK':'RED_AIR_INK']=1;
+          if(material?.isShaderMaterial)material.defines[redInk==='apricot'?'APRICOT_AIR_INK':'RED_AIR_INK']=1;
         });
         kite.userData.redInk=true;
       }

@@ -19,7 +19,7 @@ parser.add_argument('work',type=Path)
 parser.add_argument('--preview',type=float,help='song time of a single preview frame')
 parser.add_argument('--plate-start',type=float,default=0,help='start time for a preview reel')
 parser.add_argument('--v46',action='store_true',help='use red world plate, intersection lighting and end credits')
-parser.add_argument('--v461',action='store_true',help='native 60fps violet-ink master')
+parser.add_argument('--v461',action='store_true',help='native 60fps apricot-ink master')
 args=parser.parse_args()
 fps=60 if args.v461 else FPS
 args.v46=args.v46 or args.v461
