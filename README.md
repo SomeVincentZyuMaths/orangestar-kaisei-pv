@@ -1,5 +1,14 @@
 # 快晴 · Kaisei
 
+[![Three.js](https://img.shields.io/badge/three.js-20242a?logo=threedotjs&logoColor=white)](https://threejs.org)
+[![WebGL](https://img.shields.io/badge/WebGL-8e292d?logo=webgl&logoColor=white)](https://www.khronos.org/webgl/)
+[![Node.js](https://img.shields.io/badge/Node.js-386842?logo=nodedotjs&logoColor=white)](https://nodejs.org)
+[![Python](https://img.shields.io/badge/Python-356488?logo=python&logoColor=white)](https://www.python.org)
+[![OpenCV](https://img.shields.io/badge/OpenCV-4e558f?logo=opencv&logoColor=white)](https://opencv.org)
+[![FFmpeg](https://img.shields.io/badge/FFmpeg-326637?logo=ffmpeg&logoColor=white)](https://ffmpeg.org)
+
+Three.js、WebGL 与 GLSL 绘制海港、纸飞机和飞行字幕；Node.js 按歌曲时间驱动相机与逐帧采集。Python 和 OpenCV 合成谱面与判定线高亮，FFmpeg 编码画面并封装音轨。
+
 ## B站投稿简介
 
 ```text
