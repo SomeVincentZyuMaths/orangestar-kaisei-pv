@@ -12,7 +12,7 @@
 扒谱作者的教学：https://www.youtube.com/watch?v=3eiqCmoDve8
 谱面出处：https://drive.google.com/file/d/12rio75uE88VxbuJC1SliFAGWzAsiMWu7/view
 PV 制作：GPT-6.2-Astra in Codex
-工程备份（私有）：https://github.com/SomeVincentZyuMaths/orangestar-kaisei-pv
+项目源码与成片备份：https://github.com/SomeVincentZyuMaths/orangestar-kaisei-pv
 原曲、录音、歌词与谱面等版权归各自原作者及权利人所有。
 ```
 
