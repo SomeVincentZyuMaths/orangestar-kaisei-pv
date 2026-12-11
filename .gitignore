@@ -10,6 +10,8 @@
 !/docs/preview/*.webp
 !/scripts/*.py
 !/scripts/*.js
+!/scripts/*.mjs
+!/subtitles/**/*.srt
 !/scripts/*.ps1
 !/src/**/*.py
 !/src/**/*.js

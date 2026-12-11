@@ -1,6 +1,7 @@
 * text=auto eol=lf
 *.md linguist-language=Markdown linguist-detectable=true linguist-documentation=false
 *.markdown linguist-language=Markdown linguist-detectable=true linguist-documentation=false
+*.[sS][rR][tT] text eol=lf linguist-language=SubRip-Text linguist-detectable -linguist-documentation -linguist-vendored -linguist-generated
 *.ps1 text eol=crlf
 *.mp4 binary
 *.mp3 binary

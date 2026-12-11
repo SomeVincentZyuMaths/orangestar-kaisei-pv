@@ -31,6 +31,15 @@ Orangestar feat. 初音ミク的 Three.js 二次创作 PV。V4.6 以雨巷、海
 
 [V4.7 正片与回听](https://github.com/SomeVincentZyuMaths/orangestar-kaisei-pv/releases/tag/v4.7) 收紧了前奏编曲区，放大 0:41 左右主音吉他的击弦与勾弦起伏。尾奏将歌曲署名移到上方，谱面和混音电平随最后的音符与余响退场。[前奏和尾奏核对记录](docs/V4.7%20前奏吉他核对与尾奏.md)
 
+### B站双语字幕
+
+两份 UTF-8 SRT 共用 V4.7 正片的逐句时间码，每份 43 条。每条字幕保留两行，可按需选择一份上传。首句在 00:56.150 进入，「さよなら」在 01:40.190 进入，纯器乐段留白。
+
+- [中文（上）＋英文（下）](subtitles/v4.7/kaisei-v4.7.zh-en.srt)
+- [日文（上）＋罗马音（下）](subtitles/v4.7/kaisei-v4.7.ja-romaji.srt)
+
+按下文「重建 V4.6」恢复 `src/build/alignment.json` 后，在项目根目录运行 `node scripts/export_subtitles.mjs` 即可重新生成两份字幕。[导出脚本](scripts/export_subtitles.mjs)
+
 ## V4.7 画面细读
 
 ### 从雨巷到晴海
