@@ -3,10 +3,8 @@
 !*/
 !/.gitignore
 !/.gitattributes
-!/README.md
-!/AGENTS.md
-!/docs/**/*.md
-!/docs/*.md
+!*.md
+!*.markdown
 !/scripts/*.py
 !/scripts/*.js
 !/scripts/*.ps1
@@ -32,4 +30,3 @@
 /video/
 /music/
 /midi/
-/output/
