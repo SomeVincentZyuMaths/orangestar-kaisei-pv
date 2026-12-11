@@ -31,6 +31,55 @@ Orangestar feat. 初音ミク的 Three.js 二次创作 PV。V4.6 以雨巷、海
 
 [V4.7 正片与回听](https://github.com/SomeVincentZyuMaths/orangestar-kaisei-pv/releases/tag/v4.7) 收紧了前奏编曲区，放大 0:41 左右主音吉他的击弦与勾弦起伏。尾奏将歌曲署名移到上方，谱面和混音电平随最后的音符与余响退场。[前奏和尾奏核对记录](docs/V4.7%20前奏吉他核对与尾奏.md)
 
+## V4.7 画面细读
+
+### 从雨巷到晴海
+
+左图取开头 00:05.50。窗里的暖光和紫阳花都映在湿石板上。右图取 01:43.50，镜头已经越过坡顶，屋脊下方露出海平线，杏橙色的词从镜头上方飞过。两幅图分别在原场景中架起相机渲染，单独保留了场景里的飞字。
+
+![左侧是路灯和花影落在积水中的雨巷，右侧是放晴后的海港与空中歌词](docs/preview/rain-to-harbour.webp)
+
+### 前奏吉他 · 盯住第二拍
+
+第 29 小节的第二拍，主音吉他在一弦上弹 **11 → 13 → 11**，听起来是 **E♭5 → F5 → E♭5**。第四拍，同样的指法移到二弦，音高变成 B♭4 → C5 → B♭4。上排短线给出音高和时值，下排数字给出弦和品。动图按半速循环，方便看清不到十分之一秒的换音。三把吉他的音符都来自財前瑞樹的翻弹 TAB。[原谱与核对记录](docs/V4.7%20前奏吉他核对与尾奏.md)
+
+![第 29 小节半速循环，判定线依次穿过两组击弦和勾弦，下方同步标出一弦和二弦的品位](docs/preview/lead-bar-29.gif)
+
+### 「さよなら」· 歌词与人声音高
+
+停在 **01:40.95**，初音唱到「な」。上方沿用正片的四语排版，日文和罗马音逐组变色，中文与英文跟随对应词义。下方把这句的前四个音节放到各自的起唱位置，薄荷色曲线是从初音版录音分离人声后估计的基频。曲线的断口表示该处缺少足够可靠的音高读数。
+
+![「な」与对应译词高亮，判定线穿过初音的音高曲线，四个音节和罗马音按起唱时间排列](docs/preview/sayonara-vocal.png)
+
+### 同一刻的吉他、贝斯与鼓
+
+两张图都停在 **03:59.55**，左右边界和判定线对齐。第一张依次是 Lead、Backing、Third。同一行里上下叠在一起的线是同时发声的音，白点标出判定线此刻穿过的音符。
+
+![三把吉他在同一时间轴上的谱面，主音短句、伴奏和弦与第三吉他的高音分行显示](docs/preview/three-guitars.png)
+
+第二张右上角的摆针按正片的 172 BPM 时钟定格。蓝线来自贝斯分轨的单音音高估计。底鼓、军鼓和镲片各占一行，圆点标出从鼓分轨检测到的起音。纵向对照上一张，可以看哪些起音贴着吉他和弦落下。密集镲片和军鼓叠响处可能漏检或误分。[贝斯分析](src/v4/analyze.py) · [人声和鼓点分析](src/v4.1/analyze.py)
+
+![同一时刻的估计贝斯音高，以及底鼓、军鼓、镲片三行起音](docs/preview/bass-and-drums.png)
+
+### 尾奏 · 最后一个和弦还响多久
+
+上图的 160 根柱取自 **04:14.60** 的混音，从左到右为低频到高频，各频带按本曲的能量分布归一化。下图把 **04:12–04:24** 的双声道 RMS 电平画在同一条时间轴上，金线标记上图的取样时刻。三把吉他的谱面依次结束后，还能看见录音里的余响继续衰减。[频谱计算](src/v3.6/spectrum.mjs) · [尾奏电平](src/v4.7/render.py)
+
+![上方是尾奏某一刻的频谱，下方是最后十二秒混音从强到弱的电平](docs/preview/coda-decay.png)
+
+<details>
+<summary>重新渲染这六张图</summary>
+
+在 Windows 下按「重建 V4.6」恢复输入、字体并安装 Three.js，然后在项目根目录执行。脚本读取原始音频、TAB、分析数据和歌词对齐文件。Three.js 重绘场景，其余图直接从谱面事件与采样值生成，运行时无需成片 MP4，可用 `--out` 指定图片输出目录。[渲染脚本](scripts/render_details.py)
+
+```powershell
+uv run --no-project --with av --with opencv-python-headless --with pillow --with pymupdf python -B scripts/render_details.py --work-dir D:/temp/codex/kaisei-readme
+```
+
+</details>
+
+## 版本与重建
+
 重建 V4.7 时，使用下文 V4.6 的素材、字体及分析数据，并将 V4.6.1 正片与回听分别命名为 `快晴 V4.6.1 - 透光宽谱全片.mp4` 和 `快晴 V4.6.1 - 三吉他与贝斯纯合成回听.mp4`，放在 `output/V4/V4.6.1`。在工程根目录执行以下命令。
 
 ```powershell
@@ -57,7 +106,7 @@ uv run --no-project --with av --with opencv-python-headless --with pillow --with
 uv run --no-project --with pillow python scripts/covers.py
 ```
 
-`reference-inputs.zip` 含音频、参考 MV、封面、歌词、吉他 PDF 和转换得到的 MIDI。`v46-render-inputs.zip` 含用来重合成的 V4.4 底稿、分析数据及字体。仓库只跟踪源码、依赖清单与说明。网易云音频及歌词获取入口为 `scripts/download_ncm.js`；从工程根执行 `node scripts/download_ncm.js 502455387`。也可通过恢复脚本按归档路径取回视频、歌词与 MIDI。
+`reference-inputs.zip` 含音频、参考 MV、封面、歌词、吉他 PDF 和转换得到的 MIDI。`v46-render-inputs.zip` 含用来重合成的 V4.4 底稿、分析数据及字体。仓库跟踪源码、依赖清单、说明与 README 的细节预览图。网易云音频及歌词获取入口为 `scripts/download_ncm.js`；从工程根执行 `node scripts/download_ncm.js 502455387`。也可通过恢复脚本按归档路径取回视频、歌词与 MIDI。
 
 ## 署名及权利
 

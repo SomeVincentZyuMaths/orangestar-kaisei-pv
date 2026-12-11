@@ -5,6 +5,9 @@
 !/.gitattributes
 !*.md
 !*.markdown
+!/docs/preview/*.png
+!/docs/preview/*.gif
+!/docs/preview/*.webp
 !/scripts/*.py
 !/scripts/*.js
 !/scripts/*.ps1

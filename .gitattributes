@@ -11,3 +11,5 @@
 *.ttf binary
 *.jpg binary
 *.png binary
+*.gif binary
+*.webp binary
