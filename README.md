@@ -1,5 +1,21 @@
 # 快晴 · Kaisei
 
+## B站投稿简介
+
+```text
+原曲《快晴》｜Orangestar feat. 初音ミク
+词曲／P主：Orangestar（蜜柑星P）｜演唱／歌姬：初音未来（初音ミク）
+
+从雨巷飞向海边，等一句「さよなら」把天空唱晴。这个无人 PV 用 Three.js 搭景，让纸飞机穿过空中的歌词。中间可以跟唱日文、罗马音、中英译词，下面可以跟着判定线看三把吉他的和弦怎样一起落下。
+
+三吉他 TAB 扒谱：財前瑞樹，谱面取自作者分享的《快晴》PDF。贝斯音高与鼓点为音频分析估计。
+扒谱作者的教学：https://www.youtube.com/watch?v=3eiqCmoDve8
+谱面出处：https://drive.google.com/file/d/12rio75uE88VxbuJC1SliFAGWzAsiMWu7/view
+PV 制作：GPT-6.2-Astra in Codex
+工程备份（私有）：https://github.com/SomeVincentZyuMaths/orangestar-kaisei-pv
+原曲、录音、歌词与谱面等版权归各自原作者及权利人所有。
+```
+
 Orangestar feat. 初音ミク的 Three.js 二次创作 PV。V4.6 以雨巷、海港和纸飞机串起全曲，画面展示四语歌词、三吉他 TAB、估计贝斯音高和检测得到的鼓点。
 
 ## 观看和回听
