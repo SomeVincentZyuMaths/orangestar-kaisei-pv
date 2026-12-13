@@ -303,5 +303,8 @@ void main(){
   #ifdef KAISEI_42
   col=returnAir(col,dir);
   #endif
+  #ifdef RAIN_TERRACE
+  if(terraceView>.5)col=rainHorizon(col,dir);
+  #endif
   gl_FragColor=vec4(arcadeMist(col,dir,240.),0.);
 }

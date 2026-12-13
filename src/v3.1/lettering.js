@@ -10,12 +10,13 @@ const faces = [
 ];
 
 export async function fonts(chineseSerif) {
-  for (const [file, weight] of [['/font.ttf','400'],['/bold.ttf','700']]) {
+  const ext = document.querySelector('#v5') ? 'woff2' : 'ttf';
+  for (const [file, weight] of [['./font.'+ext,'400'],['./bold.'+ext,'700']]) {
     const face = new FontFace('FilmMincho', 'url(' + file + ')', {weight});
     document.fonts.add(await face.load());
   }
   if (chineseSerif) {
-    const face = await new FontFace('FilmSong', 'url(/chinese.ttf)', {weight:'200 900'}).load();
+    const face = await new FontFace('FilmSong', 'url(./chinese.'+ext+')', {weight:'200 900'}).load();
     document.fonts.add(face);
     return;
   }

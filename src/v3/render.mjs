@@ -49,8 +49,11 @@ const audio=path.join(project,'music',stem+'.mp3'),font=path.join(here,'../asset
 const tempName='orangestar-kaisei-v'+version.replace('.','');
 const scratch=path.resolve(value('--work-dir',process.env.KAISEI_RENDER_TEMP||path.join(process.platform==='win32'?'D:/temp/codex':os.tmpdir(),tempName)));
 const pictureReel=reels&&argv.includes('--picture-reel');
+const webDir=value('--web-dir','');
+if(webDir && (!annotated || !argv.includes('--coda-world-plate') || !argv.includes('--rain-terrace')))
+  throw Error('The static player needs the complete V4.2 world and V4.10 terrace');
 let spectrumFile=value('--spectrum-file','');
-if(reels&&!pictureReel&&!preview&&!stills&&width*height>=1600*900&&count>12*fps){
+if(!webDir&&reels&&!pictureReel&&!preview&&!stills&&width*height>=1600*900&&count>12*fps){
   const {exportReels}=await import('../v3.4/export.mjs');
   let analysis;
   try{
@@ -66,7 +69,8 @@ if(reels&&!pictureReel&&!preview&&!stills&&width*height>=1600*900&&count>12*fps)
   }finally{if(analysis)await rm(analysis,{force:true,recursive:true});}
   process.exit(0);
 }
-await mkdir(scratch,{recursive:true});const temp=await mkdtemp(path.join(scratch,'render-'));
+if(!webDir)await mkdir(scratch,{recursive:true});
+const temp=webDir||await mkdtemp(path.join(scratch,'render-'));
 const partial=path.join(temp,'movie.partial.mp4');
 const adjacent=path.join(path.dirname(output),'.'+path.basename(output,'.mp4')+'.'+key+'.partial.mp4');
 let ff,ffDone,stderr='',browser,server,stopped=false,successful=false,lastActivity=Date.now(),started=Date.now(),reported=-1,port;
@@ -111,7 +115,7 @@ if(sculpted){
   fixedFiles.set('/fold-direction.js',path.join(here,'../v3.3/direction.js'));
 }
 if(longFilm){
-  if(!spectrumFile){
+  if(!webDir&&!spectrumFile){
     spectrumFile=path.join(temp,'music.bin');
     await (await import('../v3.6/spectrum.mjs')).writeSpectrum(audio,spectrumFile,bands);
   }
@@ -162,11 +166,29 @@ if(annotated && argv.includes('--coda-world-plate')){
   fixedFiles.set('/lettering.js',path.join(here,'../v4.7/world.js'));
   fixedFiles.set('/plate-base.js',path.join(here,'../v4.5/world.js'));
 }
-if(reels){
+const rainTerrace=annotated && argv.includes('--rain-terrace');
+if(rainTerrace){
+  const art=path.join(here,'../v4.10');
+  fixedFiles.set('/original-terrace.js',fixedFiles.get('/terrace.js'));
+  fixedFiles.set('/original-direction.js',fixedFiles.get('/direction.js'));
+  for(const name of ['terrace.js','direction.js','squall.glsl'])fixedFiles.set('/'+name,path.join(art,name));
+}
+if(reels&&!webDir){
   fixedFiles.set('/chinese.ttf',path.resolve(value('--zh-font',process.env.KAISEI_ZH_FONT||'C:/Windows/Fonts/NotoSerifSC-VF.ttf')));
   await access(fixedFiles.get('/chinese.ttf'));
 }
 for(const name of ['three.module.js','three.core.js'])fixedFiles.set('/three/'+name,path.join(threeBuild,name));
+if(webDir){
+  // Share the exact film module graph with the local renderer. Media and
+  // subset fonts are supplied separately by the versioned V5 data pack.
+  await mkdir(path.join(webDir,'three'),{recursive:true});
+  for(const [url,source] of fixedFiles){
+    if(!/\.(js|frag|vert|glsl)$/.test(url))continue;
+    await copyFile(source,path.join(webDir,url.slice(1)));
+  }
+  await copyFile(path.join(threeBuild,'../LICENSE'),path.join(webDir,'three/LICENSE.txt'));
+  process.exit(0);
+}
 const mime={'.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.glsl':'text/plain','.frag':'text/plain','.vert':'text/plain','.ttf':'font/ttf','.mp3':'audio/mpeg','.png':'image/png','.webp':'image/webp'};
 async function loadLrc(suffix) {
   const data=await readFile(path.join(project,'lyric',stem+suffix+'.lrc'),'utf8');
@@ -225,7 +247,10 @@ async function handle(req,res) {
       throw Error('Unexpected external visual in V'+version+' '+name);
     if(sculpted && argv.includes('--audit-assets')) console.log('GET '+name);
     if(name==='/job'){reply(res,200,JSON.stringify(job),'application/json');return;}
-    if(name==='/timing.json'){reply(res,200,JSON.stringify({lines,version}),'application/json');return;}
+    if(name==='/timing.json'){
+      const visualCredit=value('--visual-credit',undefined);
+      reply(res,200,JSON.stringify({lines,version,rainTerrace,visualCredit}),'application/json');return;
+    }
     const file=fixedFiles.get(name);if(!file){reply(res,404);return;}
     await access(file);res.setHeader('Content-Type',mime[path.extname(file)]||'application/octet-stream');
     if(name==='/audio.mp3'){

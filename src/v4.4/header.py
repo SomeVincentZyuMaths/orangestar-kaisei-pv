@@ -43,7 +43,8 @@ def smooth(v):
     v=min(1,max(0,v));return v*v*(3-2*v)
 
 class Header:
-    def __init__(self,lines):
+    def __init__(self,lines,cards=CARDS):
+        self.cards=cards
         self.lines=lines
         self.times=[l['t0'] for l in lines]
         # A continuous ink wash separates the score from the moving 3D perspective.
@@ -90,7 +91,7 @@ class Header:
                 row(d,words[:cut],1190,103,646,'roman',30,active,MUTED)
                 row(d,right,1190,137,646,'roman',30,active,MUTED)
         else:
-            for idx,(label,main,sub) in enumerate(CARDS[index][2:]):
+            for idx,(label,main,sub) in enumerate(self.cards[index][2:]):
                 x,w=(80,1050) if idx==0 else (1189,649)
                 row(d,chunk(label),x,32,w,'zh',20,-1,'#a6c2c2')
                 face='latin' if main.isascii() else ('ja' if idx==0 and index!=4 else 'zh')
@@ -115,6 +116,6 @@ class Header:
                     plate=plate.copy()
                     plate[89:91,round(a):round(a+(b-a)*(.1+.9*phase))]=[140,208,255]
                 return plate,opacity
-        for i,(a,b,_,_) in enumerate(CARDS):
+        for i,(a,b,_,_) in enumerate(self.cards):
             if a<=t<b:return self.plate('card',i,-1),smooth((t-a)/.7)*smooth((b-t)/.65)
         return self.blank,0

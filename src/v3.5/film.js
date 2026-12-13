@@ -82,7 +82,7 @@ export async function makeFilm(w,h,timings,sharedRenderer){
   if(ensemble)files.push('world.glsl');
   if(annotated)files.push('materials.glsl');
   const [noise,light,vert,frag,atmos,grade,meter,world,materials='']=await Promise.all(files.map(async f=>{
-    const r=await fetch('/'+f);if(!r.ok)throw Error(f+' '+r.status);return r.text();
+    const r=await fetch('./'+f);if(!r.ok)throw Error(f+' '+r.status);return r.text();
   }));
   const include=s=>s.replace('#include <weather_noise>',noise).replace('#include <harbour_light>',light+'\n'+materials)
     .replace('#include <water_spectrum>',meter??'').replace('#include <ensemble_world>',world??'');
@@ -146,7 +146,7 @@ export async function makeFilm(w,h,timings,sharedRenderer){
     u.mirrorPass.value=0;u.hasReflection.value=1;u.reflectionMap.value=reflected.texture;
   }
   const flowers=V(...flowerAt),bell=V(...bellAt);
-  function draw(t){
+  function draw(t,output=null){
     fly(plane,t);frameCamera(camera,t,plane);flights(t);plants.bell(t);titles.beforeScene(t,camera);
     u.clockTime.value=t;
     const cues=arrangement?.frame(t,u);
@@ -166,7 +166,7 @@ export async function makeFilm(w,h,timings,sharedRenderer){
     captureReflection(camera.position.z>1.8?3.4:.01);
     view(camera);renderer.setRenderTarget(background);renderer.clear();renderer.render(sky,screenCamera);
     renderer.setRenderTarget(painting);renderer.clear();renderer.render(plate,screenCamera);renderer.render(scene,camera);
-    renderer.setRenderTarget(null);renderer.clear();
+    renderer.setRenderTarget(output);renderer.clear();
     titles.frameWorld?.(t,w,h);
     renderer.render(finish,screenCamera);titles(t,arrangement?.uniforms);
   }

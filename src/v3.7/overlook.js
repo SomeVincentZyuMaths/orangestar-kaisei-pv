@@ -177,7 +177,8 @@ export function buildOverlook(detail,innerFronds,architecture){
   house(g,-8.4,-2.91,-5.65,4.45,4.94,4,0,true);
   cupola(g,7.78,-2.73,-11.5);
   belvedere(g,12.3,-2.02,-14.0);
-  for(const [x,y,z,h,lean,seed] of [[-9.9,-4.50,-12.5,10.07,1.79,615],[8.2,-4.07,-17.45,9.17,-1.23,716],[-14.7,-4.8,-20.,7.03,.95,89],[6.72,-7.2,-29.,7.25,-.80,51]]){
+  const palms=architecture?.palms ?? [[-9.9,-4.50,-12.5,10.07,1.79,615],[8.2,-4.07,-17.45,9.17,-1.23,716],[-14.7,-4.8,-20.,7.03,.95,89],[6.72,-7.2,-29.,7.25,-.80,51]];
+  for(const [x,y,z,h,lean,seed] of palms){
     palmCrown(g,x,y,z,h,lean,seed,innerFronds);
   }
   detail?.(g);

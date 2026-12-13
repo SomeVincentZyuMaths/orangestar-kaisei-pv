@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#07151f">
+  <title>快晴 · Orangestar feat. 初音ミク</title>
+  <link rel="icon" href="data:,">
+  <link rel="preload" as="image" href="./paper-flight.webp">
+  <link rel="modulepreload" href="./three/three.core.js">
+  <link rel="modulepreload" href="./three/three.module.js">
+  <link rel="stylesheet" href="./player.css">
+  <script type="importmap">{"imports":{"three":"./three/three.module.js"}}</script>
+</head>
+<body>
+  <main id="v5" class="cover" aria-label="快晴 · 实时编曲可视化">
+    <div id="stage">
+      <div id="screen"></div>
+      <canvas id="score" width="1920" height="1080" aria-label="四语歌词与编曲谱面"></canvas>
+    </div>
+    <section id="intro">
+      <div class="title">
+        <h1 lang="ja">快晴</h1>
+        <div class="roman">KAISEI</div>
+        <p>Orangestar <i>feat.</i> 初音ミク</p>
+        <button id="start" disabled><span class="triangle"></span><span id="prompt">载入乐谱…</span></button>
+      </div>
+    </section>
+    <div id="notice" role="status" hidden></div>
+    <nav id="controls" aria-label="播放控制">
+      <div class="timeline">
+        <input id="seek" type="range" min="0" max="264.308" value="0" step="0.001" aria-label="播放进度" disabled>
+        <output id="tip" hidden></output>
+      </div>
+      <div class="toolbar">
+        <button id="toggle" class="icon" aria-label="播放" title="播放 / 暂停（空格）" disabled><span class="triangle"></span></button>
+        <span class="clock"><time id="elapsed">0:00</time><span> / 4:24</span></span>
+        <button id="sound" class="icon" title="静音（M）" aria-label="静音">
+          <svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="waves" d="M16 9q3 3 0 6m3-9q6 6 0 12"/><path class="mute" d="m16 9 6 6m0-6-6 6"/></svg>
+        </button>
+        <input id="volume" type="range" min="0" max="1" step=".01" value=".8" aria-label="音量">
+        <div class="space"></div>
+        <div class="tracks">
+          <svg viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-15v18m5-15v12m4-8v4"/></svg>
+          <select id="track" aria-label="选择音轨" disabled>
+            <option value="bells">风铃主旋律 + 三吉他与贝斯</option>
+            <option value="strings">三吉他与贝斯</option>
+            <option value="file">选取本地原曲…</option>
+          </select>
+        </div>
+        <input type="file" id="local" accept="audio/*,.m4a,.mp3,.flac,.wav" hidden>
+        <button id="expand" class="icon" aria-label="全屏" title="全屏（F）">
+          <svg viewBox="0 0 24 24"><path d="M3 9V4h6m6 0h6v5m0 6v5h-6m-6 0H3v-5"/></svg>
+        </button>
+      </div>
+    </nav>
+    <noscript>请开启 JavaScript 后播放。</noscript>
+  </main>
+  <script type="module" src="./player.js"></script>
+</body>
+</html>

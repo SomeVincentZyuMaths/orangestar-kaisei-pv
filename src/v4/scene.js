@@ -102,7 +102,7 @@ function selectNotes(data,frames,hz,channel,minimum,gap){
 }
 let loading;
 async function readScore(){
-  const response=await fetch('/arrangement.bin');
+  const response=await fetch('./arrangement.bin');
   if(!response.ok)throw Error('Missing V4 instrumental score');
   const buffer=await response.arrayBuffer(),v=new DataView(buffer);
   if(buffer.byteLength<12||v.getUint32(0)!==0x4b534134||v.getUint16(6,true)!==12)throw Error('Invalid V4 score');

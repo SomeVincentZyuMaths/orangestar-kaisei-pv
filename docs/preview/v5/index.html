@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>快晴 · V4.11 与 V5 磨砂对照</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      background: #0c1820;
+      color: #fbf5e6;
+      font: 16px/1.5 "Microsoft YaHei", sans-serif;
+    }
+    body { margin: 0; }
+    main { width: min(95vw, 1920px, calc((100svh - 178px) * 16 / 9)); margin: 0 auto; }
+    header, footer, nav { display: flex; align-items: center; justify-content: space-between; }
+    header { padding: 22px 0 16px; gap: 16px; }
+    h1 { margin: 0; font: 500 28px/1.2 "Noto Serif SC", "Songti SC", serif; letter-spacing: .1em; }
+    small { font-size: 14px; color: #aed2ce; letter-spacing: .04em; }
+    nav { gap: 18px; }
+    button {
+      border: 0;
+      padding: 8px 0;
+      background: transparent;
+      color: #aec6c8;
+      font: inherit;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+    }
+    button:hover, button[aria-pressed="true"] { color: #ffda9c; border-color: currentColor; }
+    time { font-variant-numeric: tabular-nums; font-size: .85em; }
+    figure {
+      --split: 40%;
+      position: relative;
+      aspect-ratio: 16/9;
+      margin: 0;
+      overflow: hidden;
+      background: #172a35;
+    }
+    img, input { display: block; position: absolute; inset: 0; margin: 0; width: 100%; height: 100%; }
+    #before { clip-path: inset(0 calc(100% - var(--split)) 0 0); }
+    #divider {
+      position: absolute;
+      inset: 0 auto 0 var(--split);
+      width: 1px;
+      background: #fff4d9;
+      box-shadow: 0 0 5px #0c1820;
+    }
+    #divider::before {
+      content: '‹  ›';
+      position: absolute;
+      top: 17%;
+      transform: translate(-50%, -50%);
+      background: #0c1820bd;
+      border: 1px solid #fff4d9;
+      border-radius: 50%;
+      width: 36px;
+      text-align: center;
+      font: 22px/36px Georgia, serif;
+    }
+    input { cursor: ew-resize; opacity: 0; touch-action: pan-y; }
+    figure:focus-within { outline: 2px solid #ffda9c; outline-offset: 3px; }
+    footer { padding: 12px 0; gap: 10px; font-size: 14px; }
+    footer button { font-weight: bold; color: #f3eedf; }
+    footer button:last-child { color: #9de2ca; }
+    #hint { text-align: center; color: #a8c4c9; }
+    @media (max-width: 1060px), (max-height: 660px) {
+      main { width: 96vw; }
+      header { flex-direction: column; gap: 10px; align-items: stretch; padding: 12px 0; }
+      h1 { font-size: 22px; }
+      nav { gap: 6px; }
+      nav button { font-size: 14px; }
+      footer { font-size: 12px; }
+      footer button { flex-shrink: 0; }
+    }
+    @media (max-width: 600px) {
+      time { display: block; }
+      #hint { font-size: 11px; }
+      #divider::before { width: 24px; line-height: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>快晴 <small>编曲区磨砂对照</small></h1>
+      <nav aria-label="选择同一时刻的两幅画面">
+        <button data-scene="terrace" aria-pressed="false"><time>00:50</time> 雨中露台</button>
+        <button data-scene="alley" aria-pressed="true"><time>01:00</time> 雨巷</button>
+        <button data-scene="harbour" aria-pressed="false"><time>01:43.5</time> 放晴</button>
+        <button data-scene="sail" aria-pressed="false"><time>02:22</time> 帆船</button>
+      </nav>
+    </header>
+    <figure>
+      <img id="after" src="alley-v5.webp" alt="V5 静帧方案">
+      <img id="before" src="alley-v411.webp" alt="V4.11 成片同一时刻">
+      <div id="divider" aria-hidden="true"></div>
+      <input type="range" min="0" max="100" value="40" aria-label="左侧 V4.11 画面所占百分比">
+    </figure>
+    <footer>
+      <button data-position="100" title="完整查看 V4.11">V4.11 成片</button>
+      <span id="hint" role="status">拖动画面对比，点击版本名查看整张</span>
+      <button data-position="0" title="完整查看 V5">V5 静帧</button>
+    </footer>
+  </main>
+  <script>
+    const figure = document.querySelector('figure');
+    const range = document.querySelector('input');
+    const hint = document.querySelector('#hint');
+    const instructions = hint.textContent;
+    const scenes = document.querySelectorAll('nav button');
+
+    function moveDivider() {
+      figure.style.setProperty('--split', range.value + '%');
+    }
+    range.addEventListener('input', moveDivider);
+    for (const button of document.querySelectorAll('footer button')) {
+      button.onclick = () => {
+        range.value = button.dataset.position;
+        moveDivider();
+      };
+    }
+
+    let selection = 0;
+    for (const button of scenes) {
+      button.onclick = async () => {
+        const request = ++selection;
+        const pair = ['v411', 'v5'].map(version => {
+          const picture = new Image();
+          picture.src = button.dataset.scene + '-' + version + '.webp';
+          return picture;
+        });
+        try {
+          await Promise.all(pair.map(picture => picture.decode()));
+          if (request !== selection) return;
+          document.querySelector('#before').src = pair[0].src;
+          document.querySelector('#after').src = pair[1].src;
+          for (const scene of scenes) scene.setAttribute('aria-pressed', String(scene === button));
+          hint.textContent = instructions;
+        } catch {
+          if (request === selection) hint.textContent = '画面加载失败，请检查对照页旁的 WebP 文件。';
+        }
+      };
+    }
+  </script>
+</body>
+</html>

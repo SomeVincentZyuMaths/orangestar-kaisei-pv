@@ -368,6 +368,9 @@ void main(){
     }
   }
   #endif
+  #ifdef RAIN_TERRACE
+  if(terraceView>.5)col=rainSurface(col,porchPoint(P),n,view,ink,materialKind,visibility);
+  #endif
   float coverage=1.;
   #ifdef KAISEI_38
   if(waterView>.5&&mirrorPass>.5)coverage=mix(1.,.13,smoothstep(46.,111.,distanceToEye));

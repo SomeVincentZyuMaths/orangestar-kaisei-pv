@@ -76,6 +76,9 @@ void main(){
   vec3 normal=cross(dFdx(point),dFdy(point));
   if(pixel.a>.8 && dot(normal,normal)>1.e-16 && point.z>-105.)
     colour*=ambientContact(uv,point,normalize(normal));
+  #ifdef RAIN_TERRACE
+  if(terraceView>.5)colour=rainLens(colour,sceneColor,uv,vec2(aspectRatio,1.),-point.z);
+  #endif
   // A soft shoulder retains the shape of white plaster and wet highlights.
   float peak=max(colour.r,max(colour.g,colour.b));
   if(peak>.72){

@@ -45,7 +45,7 @@ function roofDrops(scene){
 }
 
 export async function scoreScene(scene,lines,expectedBands=80){
-  const response=await fetch('/spectrum.bin');
+  const response=await fetch('./spectrum.bin');
   if(!response.ok)throw Error('Missing audio spectrum');
   const bytes=await response.arrayBuffer(),view=new DataView(bytes);
   if(bytes.byteLength<12 || view.getUint32(0)!==0x4b535031)throw Error('Invalid spectrum header');

@@ -8,6 +8,8 @@
 !/docs/preview/*.png
 !/docs/preview/*.gif
 !/docs/preview/*.webp
+!/docs/preview/v5/index.html
+!/docs/preview/v5/*.webp
 !/scripts/*.py
 !/scripts/*.js
 !/scripts/*.mjs
@@ -20,6 +22,8 @@
 !/src/**/*.vert
 !/src/**/*.frag
 !/src/**/*.html
+!/src/v5/*.css
+!/.github/workflows/pages.yml
 !/src/*.py
 !/src/pyproject.toml
 !/src/uv.lock

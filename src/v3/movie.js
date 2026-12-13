@@ -40,16 +40,17 @@ async function harbourFilm(w,h,timings,sharedRenderer,includeBay=true) {
   if(terrace)lighting.defines.KAISEI_38=1;
   if(ensemble)lighting.defines.KAISEI_40=1;
   if(annotated)lighting.defines.KAISEI_42=1;
+  if(timings.rainTerrace)lighting.defines.RAIN_TERRACE=1;
   const files=['noise.glsl','paint.vert','paint.frag','sky.frag','finish.frag'];
   if(lighting)files.push('light.glsl');
   if(coastal)files.push('coastal-sky.glsl');
   const [noise,vert,frag,skyFrag,finishFrag,lightSource,coastalSky]=await Promise.all(files.map(async f=>{
-    const prefix=reprise&&['paint.frag','sky.frag','finish.frag','light.glsl'].includes(f)?'/harbour33-':'/';
+    const prefix=reprise&&['paint.frag','sky.frag','finish.frag','light.glsl'].includes(f)?'./harbour33-':'./';
     const r=await fetch(prefix+f);if(!r.ok)throw Error(f);return r.text();
   }));
   let meter='';
   if(reprise){
-    const response=await fetch('/spectrum.glsl');if(!response.ok)throw Error('Missing spectrum shader');
+    const response=await fetch('./spectrum.glsl');if(!response.ok)throw Error('Missing spectrum shader');
     meter=await response.text();
   }
   let terraceSource='',coastSource='',seaSource='',worldSource='',materials='';
@@ -58,8 +59,13 @@ async function harbourFilm(w,h,timings,sharedRenderer,includeBay=true) {
     if(ensemble)modules.push('world.glsl');
     if(annotated)modules.push('materials.glsl');
     [terraceSource,coastSource,seaSource,worldSource='',materials='']=await Promise.all(modules.map(async name=>{
-      const r=await fetch('/'+name);if(!r.ok)throw Error('Missing '+name);return r.text();
+      const r=await fetch('./'+name);if(!r.ok)throw Error('Missing '+name);return r.text();
     }));
+  }
+  if(timings.rainTerrace){
+    const weather=await fetch('./squall.glsl');
+    if(!weather.ok)throw Error('Missing terrace lighting');
+    materials+='\n'+await weather.text();
   }
   const shader=s=>s.replace('#include <weather_noise>',noise).replace('#include <harbour_light>',(lightSource??'')+'\n'+materials)
     .replace('#include <water_spectrum>',meter).replace('#include <terrace_materials>',terraceSource)
@@ -132,7 +138,7 @@ async function harbourFilm(w,h,timings,sharedRenderer,includeBay=true) {
   }
   const skySource=coastal?skyFrag.replace('#include <harbour_light>','#include <harbour_light>\n'+coastalSky):skyFrag;
   const sky=screen(skySource,false,lighting?.defines),finish=screen(finishFrag,false,lighting?.defines??(timings.version==='3.1'?{FLIGHT_EDITION:1}:{}));
-  const inkLayer=await lettering(renderer,timings.lines,w/h,scene,Boolean(lighting),coastal||reprise,reprise,terrace,ensemble);
+  const inkLayer=await lettering(renderer,timings.lines,w/h,scene,Boolean(lighting),coastal||reprise,reprise,terrace,ensemble,timings.visualCredit);
   const tracePoint=new THREE.Vector3(),tracePose=crossing?new THREE.Object3D():null,segments=36;
   const strokes=[[-1,0xf2aeb9],[1,0xf9db97]].map(([side,tint])=>{
     const geo=new THREE.BufferGeometry(),points=new Float32Array((segments+1)*6),idx=[];
@@ -178,7 +184,7 @@ async function harbourFilm(w,h,timings,sharedRenderer,includeBay=true) {
     renderer.setRenderTarget(target);renderer.clear();
     renderer.render(sky,screenCam);renderer.render(scene,view);
   }
-  function draw(t){
+  function draw(t,output=null){
     fly(plane,t);frameCamera(camera,t,plane);updateTraces(t);const state=weather(t);
     if(annotated){plane.updateMatrixWorld();u.sheetInverse.value.copy(plane.matrixWorld).invert();}
     const porch=edition?.terraceShot(t),water=edition?.waterShot(t);
@@ -208,6 +214,7 @@ async function harbourFilm(w,h,timings,sharedRenderer,includeBay=true) {
       }else rain.position.set(0,0,0);
       if(terrace)rain.rotation.y=porch?u.overlookYaw.value:0;
       rainMat.opacity=(memory ? .17 : .38)*state.shower;
+      if(porch && timings.rainTerrace)rainMat.opacity*=.72;
       for(let i=0;i<drops;i++){
         const [x0,y0,z,v]=seeds[i],height=((y0-t*(9+v*3))%17+17)%17;
         const x=x0+height*.13,y=height+1.3;
@@ -219,14 +226,14 @@ async function harbourFilm(w,h,timings,sharedRenderer,includeBay=true) {
     }
     if(!memory)lighting?.reflect(camera,drawHarbour,water?0:porch&&t<140?u.overlookCentre.value.y:undefined);
     drawHarbour(camera,painting);
-    renderer.setRenderTarget(null);renderer.clear();
+    renderer.setRenderTarget(output);renderer.clear();
     inkLayer.frameWorld?.(t,w,h);
     renderer.render(finish,screenCam);inkLayer(t,arrangement?.uniforms);
   }
   return {draw,canvas:renderer.domElement,gpu};
 }
 
-async function film(w,h,timings,job){
+export async function film(w,h,timings,job){
   if(timings.version==='3.5'||timings.version==='3.6')return (await import('./film.js')).makeFilm(w,h,timings);
   if(!['3.7','3.8','4.0','4.1','4.2'].includes(timings.version))return harbourFilm(w,h,timings);
   const {arcadeCut,terraceIntro}=await import('./direction.js');
@@ -240,9 +247,13 @@ async function film(w,h,timings,job){
   const needHarbour=last>=arcadeCut||(last>=terraceIn&&first<terraceOut);
   const village=needVillage||!token?await (await import('./film.js')).makeFilm(w,h,timings,renderer):null;
   const includeBay=!token||(first<146.8&&last>=132.28)||(first<240.39&&last>=225.45);
-  const harbour=needHarbour||!token?await harbourFilm(w,h,timings,renderer,includeBay):null;
-  return {canvas:renderer.domElement,gpu:(village??harbour).gpu,
-    draw(t){(t>=arcadeCut||(t>=terraceIn&&t<terraceOut)?harbour:village).draw(t);}};
+  // Reflection-heavy shots can render at their own resolution in the web player.
+  const harbourHeight=job.harbourHeight??h;
+  const harbour=needHarbour||!token?await harbourFilm(Math.round(w*harbourHeight/h),harbourHeight,timings,renderer,includeBay):null;
+  if(harbourHeight!==h)renderer.setSize(w,h,false);
+  const isHarbour=t=>t>=arcadeCut||(t>=terraceIn&&t<terraceOut);
+  return {renderer,canvas:renderer.domElement,gpu:(village??harbour).gpu,isHarbour,
+    draw(t,output){(isHarbour(t)?harbour:village).draw(t,output);}};
 }
 
 async function record(canvas,draw,job) {
@@ -287,4 +298,4 @@ async function main(){
   }
   await record(canvas,draw,job);
 }
-main().catch(fail);
+if(!document.querySelector('#v5'))main().catch(fail);

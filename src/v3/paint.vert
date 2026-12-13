@@ -13,6 +13,12 @@ varying vec3 objectPoint;
 #endif
 void main() {
   vec3 p=position;
+#ifdef RAIN_TERRACE
+  if(surface>45.5 && surface<47.5){
+    float swing=sin(clockTime*1.68)+.26*sin(clockTime*2.86);
+    p.x+=.021*max(0.,19.24-p.y)*swing;
+  }
+#endif
 #ifdef KAISEI_35
   if(surface>26.5 && surface<28.5){
     float sway=sin(p.z*1.17+clockTime*1.77)+.42*sin(.78*p.x+clockTime*2.57);
