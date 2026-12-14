@@ -7,9 +7,13 @@
 [![OpenCV](https://img.shields.io/badge/OpenCV-4e558f?logo=opencv&logoColor=white)](https://opencv.org)
 [![FFmpeg](https://img.shields.io/badge/FFmpeg-326637?logo=ffmpeg&logoColor=white)](https://ffmpeg.org)
 
-**[▶ 在浏览器里播放《快晴》V5](https://somevincentzyumaths.github.io/orangestar-kaisei-pv/)** · [本地启动](#v5-本地启动) · [V4 成片](https://github.com/SomeVincentZyuMaths/orangestar-kaisei-pv/releases/tag/v4.7)
+**[▶ 浏览器播放 V5.0](https://somevincentzyumaths.github.io/orangestar-kaisei-pv/)** · [成片截帧](#v51-成片截帧) · [场景设计与运镜](#场景设计与运镜) · [无字剧照](#无字剧照) · [历代封面](#历代封面) · [B站投稿简介](#b站投稿简介) · [本地启动](#v5-本地启动)
 
-从 **01:40** 的「さよなら」开始看，纸飞机穿过雨幕，谱面下的钟楼和白墙跟着亮起来。浏览器实时绘制 Three.js 场景和四语歌词。右下角可在风铃主旋律、三吉他与贝斯两种合成回听之间切换。想听初音ミク原唱，选「选取本地原曲…」并打开约 4 分 24 秒的同版录音。文件只在浏览器本地读取。
+**Orangestar feat. 初音ミク · V5.1 编曲可视化 PV · 1080p / 60 fps**
+
+![快晴 V5.1 正片 01:50，纸飞机掠过双帆与灯塔，下方是四语歌词、人声音高、三把吉他、贝斯、鼓和频谱](docs/preview/v5.1/film-flight.webp)
+
+**01:50**，初音唱到「じゃない」。顺着中间的判定线往下看，薄荷色人声和金色主音吉他同时亮起。金线下方的蓝色虚线是晚一拍的回声。上图取自 V5.1 视频，在线播放器提供 V5.0 的实时演奏和合成回听。
 
 ## B站投稿简介
 
@@ -56,7 +60,177 @@ GitHub 仓库 https://github.com/SomeVincentZyuMaths/orangestar-kaisei-pv
 
 </details>
 
+## V5.1 成片截帧
+
+### 唱完四个音，天就晴了
+
+**01:40.190**，初音唱出「さ」。纸飞机已经离开长椅，地面还映着阴天。唱到「な」，广场上的罗盘先亮起来。到 **01:41.174** 的「ら」，阳光越过屋脊，白墙和海面一起转蓝。四个假名从不同距离飞过相机，留在画面中间的四语歌词则让眼睛有个落点。
+
+| 「さ」 01:40.20 | 「よ」 01:40.55 |
+| :--- | :--- |
+| ![雨后广场左边浮起第一个假名，纸飞机飞向彩旗](docs/preview/v5.1/film-sa.webp) | ![第二个假名升到棕榈树旁，前一个字开始掠过镜头](docs/preview/v5.1/film-yo.webp) |
+| **「な」 01:40.95** | **「ら」 01:41.50** |
+| ![唱到な时，湿石板和罗盘已经有了暖色反光](docs/preview/v5.1/film-na.webp) | ![唱到ら时，蓝天刚从彩旗后面露出来，纸飞机升过屋顶](docs/preview/v5.1/film-ra.webp) |
+
+<details>
+<summary>再看八帧正片 · 从前奏的吉他回声，到最后一点混音余响</summary>
+
+| 00:03 · 窗灯和曲名 | 00:40 · 玻璃风铃与主音吉他 |
+| :--- | :--- |
+| ![雨巷片头的快晴与 Orangestar 署名](docs/preview/v5.1/film-rain.webp) | ![风铃下的主音吉他和晚一拍的蓝色虚线](docs/preview/v5.1/film-lead.webp) |
+| **02:22 · 吉他间奏，主唱行收起** | **03:16.50 · 从另一侧看见灯塔** |
+| ![间奏时主唱行收起，空出的地方露出薄荷绿海面](docs/preview/v5.1/film-solo.webp) | ![暮色里灯塔挪到画面左边，英语歌词飞过海湾](docs/preview/v5.1/film-rose.webp) |
+| **03:40 · 君は笑っていて** | **03:57.50 · 尾奏的三把吉他** |
+| ![薄荷色人声音高线和云下的纸飞机](docs/preview/v5.1/film-smile.webp) | ![守塔屋与灯塔下方仍能读到三把吉他的长音](docs/preview/v5.1/film-beacon.webp) |
+| **04:20 · 署名飞过广场** | **04:22 · 纸翼落在石凳上** |
+| ![片尾署名掠过镜头，地面的罗盘再次出现](docs/preview/v5.1/film-return.webp) | ![纸飞机停回石凳，频谱只剩少量起伏](docs/preview/v5.1/film-rest.webp) |
+
+</details>
+
+## 场景设计与运镜
+
+### 纸飞机和摄影机走了两条路
+
+图里橙线是纸飞机，青线是摄影机。两条线上的空心点按同一组时刻取样。看最左边，纸飞机刚往前滑时，相机先退了一小段，给长椅留在画面里的时间。等到纸翼越过彩旗，镜头才追上去。
+
+![纸飞机与摄影机的俯视航线和高度曲线，标出长椅、钟楼、双帆与灯塔，右侧是三个对应镜头](docs/preview/v5.1/flight-path.webp)
+
+**01:44.64**，纸飞机离海面约 12.77 米。不到六秒，纸翼降到 4.36 米，镜头还在 5.73 米处，刚好能从上面看见折痕和海上的一条亮光。转弯时机翼先倾斜，镜头沿着更外侧的弧线跟过去。图上的位置按正片每秒 60 帧采样，船只定格在 01:50。[飞行曲线](src/v3.3/direction.js) · [海上跟拍](src/v5.1/channel.js)
+
+### 为什么露台上挂了两盏灯
+
+**00:50** 的镜头只拍到下面那盏黄铜灯。前奏里有九秒多，机位向右挪了 56 厘米，向前挪了 48 厘米。跟着灯框看，能发现它和远处的屋檐慢慢错开。到 **02:31**，画面上缘才露出更高的檐灯。两盏灯在平面上只错开约 25 厘米，到了侧立面，高低差就很显眼了。[露台结构](src/v3.7/overlook.js) · [灯和垂藤](src/v4.10/terrace.js) · [前奏机位](src/v4.10/direction.js)
+
+| 02:31 · 透过拱墙看海 | 04:08 · 尾奏回到廊下 |
+| :--- | :--- |
+| ![画面左上露出高处的檐灯，垂藤下方还有一盏黄铜灯](docs/preview/v5.1/scene-threshold.webp) | ![廊下两盏灯隔着一层藤花，夕光铺在贝纹地坪上](docs/preview/v5.1/scene-afterglow.webp) |
+
+![拱廊露台的切面平面图、正立面和左侧立面。橙色扇形标出 00:50 的相机视野，地面有贝纹拼花](docs/preview/v5.1/plan-terrace.webp)
+
+### 从一条红带认出同一座灯塔
+
+第一次出海时，灯塔在画面右边，隔着白帆也能看见塔身的红带。第二次飞回来，它到了左边。等尾奏靠近堤头，才看得清爬梯、圆窗、救生圈和守塔屋檐下的条纹雨篷。塔顶的红旗和屋前的小彩旗，接着广场上那串旗子的颜色。
+
+<details>
+<summary>打开灯塔三视图与 V5.0 / V5.1 同机位对照</summary>
+
+![防波堤前段的屋顶平面、正立面和端立面，标出 12.89 米高的旗杆顶和守塔屋位置](docs/preview/v5.1/plan-jetty.webp)
+
+两张三视图都由 Three.js 场景网格正投影生成。尺寸按模型中的米制坐标标注，露台以平台面为零，灯塔以海平面为零。剖面填充、拼花轮廓和引线在投影后绘制。
+
+![三个时刻的海上建模对照，左侧为 V5.0，右侧为 V5.1，可比较岩岸、双帆船和守塔屋](docs/preview/v5.1/harbour-study.webp)
+
+海水靠岸时逐渐透出青绿色，浪花沿着岬角的轮廓断开。纸飞机下面的亮光由许多短的反射拼成，远处的亮点会铺得宽一点，镜头一动就不容易闪烁。[堤岸与灯室](src/v3.8/coast.js) · [波光和回浪](src/v5.1/channel.glsl)
+
+</details>
+
+## 无字剧照
+
+关掉空中飞字、歌词和编曲层，用 Three.js 在 3840 × 2160 重新拍摄，再按各自时刻调色。这里让纸飞机回到取景框中部，能看到正片给谱面让出的那部分景色。点击图片可看 1920 × 1080 的剧照。
+
+| 00:03 · 雨落石板 | 00:20 · 窗前的紫阳花 |
+| :--- | :--- |
+| ![雨点在石板积水中打出圆环，木格窗和自行车倒映在水里](docs/preview/v5.1/scene-puddles.webp) | ![窗里透出的橙色暖光照在蓝紫色绣球花上](docs/preview/v5.1/scene-flowers.webp) |
+| **00:32 · 金鱼风铃** | **00:50 · 廊下望海** |
+| ![玻璃风铃里的金鱼花纹与垂下的纸签](docs/preview/v5.1/scene-chime.webp) | ![左上方垂下的黄铜灯和藤花，远处是云下的一线海光](docs/preview/v5.1/scene-porch.webp) |
+
+**风先吹过纸签，后来才托起纸飞机。** 玻璃罩和纸签各有一个转轴。玻璃轻轻晃动，纸签摆得更远，两者换方向的时刻也稍微错开。窗下最近的那盆紫阳花有 12 团花球，每团由 38 朵小花围成，镜头靠近时能看见花瓣边缘接住窗光。[花和风铃](src/v3.5/garden.js) · [雨巷门面与自行车](src/v3.5/village.js)
+
+<details>
+<summary>广场到海湾 · 看彩旗、罗盘和纸翼如何引导视线（8 张）</summary>
+
+| 01:29 · 拱门外的广场 | 01:31.50 · 长椅上的纸飞机 |
+| :--- | :--- |
+| ![从三道拱门下望向小镇和海面](docs/preview/v5.1/scene-arcade.webp) | ![长椅上的纸飞机朝向广场](docs/preview/v5.1/scene-bench.webp) |
+| **01:40.95 · 石板先亮** | **01:41.60 · 蓝天越过屋脊** |
+| ![广场地面的罗盘与第一束反光](docs/preview/v5.1/scene-before.webp) | ![积雨云散去，纸飞机飞过旗绳](docs/preview/v5.1/scene-after.webp) |
+| **01:43.26 · 白墙与钟楼** | **01:50 · 两色三角帆** |
+| ![冲出广场后从钟楼旁看向大海](docs/preview/v5.1/scene-roofs.webp) | ![橙帆与蓝帆之间，纸飞机的折痕迎着海面碎光](docs/preview/v5.1/scene-sails.webp) |
+| **01:57.50 · 绕过灯塔前的帆船** | **02:11.60 · 翼尖贴近镜头** |
+| ![镜头随纸翼倾斜，帆船和灯塔在左边短暂重叠](docs/preview/v5.1/scene-turn.webp) | ![纸飞机绕回岬角，折起的纸翼掠过薄荷绿海面](docs/preview/v5.1/scene-wing.webp) |
+
+</details>
+
+<details>
+<summary>暮色与归航 · 同一张长椅上的两种光（6 张）</summary>
+
+| 02:57 · 蓝顶下的长阶 | 03:08 · 云底的粉光 |
+| :--- | :--- |
+| ![露台下的台阶从两座蓝色穹顶之间通向大海](docs/preview/v5.1/scene-stairs.webp) | ![深蓝色云层下沿露出粉色夕光](docs/preview/v5.1/scene-blue-hour.webp) |
+| **03:27 · 第二次出海** | **03:40 · 纸飞机迎着云隙** |
+| ![夕光落到堤岸和塔顶，远处一只纸飞机划过](docs/preview/v5.1/scene-dusk.webp) | ![远处纸翼背光，天空映出玫瑰色](docs/preview/v5.1/scene-clouds.webp) |
+| **03:57.50 · 堤头的灯塔** | **04:21.70 · 回到长椅** |
+| ![暖色照在灯室、栏杆与堤岸外侧的岩块上](docs/preview/v5.1/scene-lighthouse.webp) | ![斜阳照亮落回原处的纸翼和长椅边缘](docs/preview/v5.1/scene-landing.webp) |
+
+起飞和落地共用同一张长椅。开头，纸翼背后的石板上有积水。回来的时候，广场亮了起来，纸翼的折痕也被斜阳照亮。长椅边沿做了几层很窄的倒角，让镜头压低时还能看见一线亮边。[长椅](src/v4.2/bench.js) · [降落轨迹](src/v3.6/direction.js)
+
+</details>
+
+<details>
+<summary>调色手稿 · 五个场景、四套色调和全曲分镜</summary>
+
+从雨巷的琥珀窗光出发，唱到「ら」切进群青晴空。第一段人声收尾后，用 6.25 秒把海水推向薄荷绿。第二次出海前，云底逐渐转紫。最后从灯塔开始，让开头的暖光沿着海面回到长椅。下图的波形来自初音版录音，颜色沿着时间轴变化。[分镜与曲线](src/v5.1/storyboard.py) · [调色着色器](src/v5.1/grade.glsl)
+
+![全曲色彩分镜和响度波形，依次为琥珀日照、群青晴空、薄荷汽水、绀青暮色和琥珀日照](docs/preview/v5.1/colour-script.webp)
+
+![五行分别是雨巷、放晴、掠海、灯塔、尾奏，横向比较四套调色](docs/preview/v5.1/palettes.webp)
+
+</details>
+
+## 历代封面
+
+### V5.1 投稿候选
+
+| 01 · 群青掠海 | 02 · 暮色航迹 |
+| :--- | :--- |
+| ![群青海面上的白色快晴字样与纸飞机](docs/preview/v5.1/cover-01.webp) | ![紫色标题与晚霞里的纸飞机](docs/preview/v5.1/cover-02.webp) |
+| **03 · 金鱼风铃** | **04 · 三把吉他** |
+| ![竖排标题与金鱼玻璃风铃](docs/preview/v5.1/cover-03.webp) | ![编曲可视化封面，灯塔下是 01:50 的主唱、和弦与三把吉他](docs/preview/v5.1/cover-04.webp) |
+| **05 · 夏日三景** | **06 · 灯塔来信** |
+| ![雨巷、晴空和暮色的三联画](docs/preview/v5.1/cover-05.webp) | ![明信片式灯塔特写与日轮](docs/preview/v5.1/cover-06.webp) |
+| **07 · 晴空钟楼** | **08 · 薄荷汽水** |
+| ![白墙钟楼旁升起的纸飞机，左上方是深蓝色标题](docs/preview/v5.1/cover-07.webp) | ![薄荷绿海湾上的纸飞机近景](docs/preview/v5.1/cover-08.webp) |
+
+<details>
+<summary>V4.6 五张投稿封面与 V5.0 网页起始画面</summary>
+
+| V4.6 · 纸飞机 | V4.6 · 从雨巷到晴天 |
+| :--- | :--- |
+| ![旧版纸飞机与石阶](docs/preview/v5.1/v46-cover-01.webp) | ![雨巷和长椅的上下分屏](docs/preview/v5.1/v46-cover-02.webp) |
+| **V4.6 · 三把吉他** | **V4.6 · 雨后拱廊** |
+| ![旧版吉他声部的谱面特写](docs/preview/v5.1/v46-cover-03.webp) | ![拱廊阴影下的青色广场](docs/preview/v5.1/v46-cover-04.webp) |
+| **V4.6 · 青空灯塔** | **V5.0 · 浏览器播放器** |
+| ![浅蓝天空、海面和远处的灯塔](docs/preview/v5.1/v46-cover-05.webp) | ![网页播放前的纸飞机迎着太阳和航迹云](docs/preview/v5/paper-flight.webp) |
+
+[V4.6 封面原图](https://github.com/SomeVincentZyuMaths/orangestar-kaisei-pv/releases/tag/v4.6) · [前三张的排版脚本](scripts/covers.py) · [追加的两张封面](scripts/extra_covers.py)
+
+</details>
+
+<details>
+<summary>复现 V5.1 截帧、无字剧照、封面和设计图</summary>
+
+[截帧和无字渲染](scripts/gallery_v51.py) · [封面排版](scripts/covers_v51.py) · [模型投影和相机采样](scripts/scene_views.mjs) · [三视图标注与航线](scripts/plans_v51.py)
+
+在项目根目录运行。用 Windows、Node.js 24、uv 和 Chromium，先执行[本地启动](#v5-本地启动)里的前两条命令。无字剧照可以直接复用公开播放器的 Three.js、时间轴和频谱。只想拍这 20 张图，给下面第一条 Python 命令加上 `--only scenes` 即可。
+
+完整流程还需 FFmpeg、GitHub CLI、`src/assets/fonts/ShipporiMincho-Bold.ttf` 和 Windows 字体 Noto Sans SC、Noto Serif SC、Georgia、Consolas。把 `快晴 V5.1 - 全片.mp4` 及三张调色与建模对照 JPG 放在 `output/V5/V5.1/`。
+
+```powershell
+$work = 'D:/temp/codex/kaisei-gallery'
+uv run --no-project --with pillow --with opencv-python-headless python -B scripts/gallery_v51.py $work
+uv run --no-project --with pillow --with opencv-python-headless python -B scripts/covers_v51.py $work
+uv run --no-project --with pillow --with opencv-python-headless python -B scripts/plans_v51.py $work
+```
+
+第一行 Python 命令可加 `--only film` 只截正片，或加 `--only scenes` 只拍无字剧照。`--only archives` 从 V4.6 Release 取回旧封面。`--only studies` 将现有的三张对照图缩成网页预览，原图由[建模和调色对照脚本](src/v5.1/proofs.py)与[全曲分镜脚本](src/v5.1/storyboard.py)生成。
+
+预览图写入 `docs/preview/v5.1/`。投稿用的 1920 × 1080 JPG 和 3200 × 2220 PNG 设计图分别输出到 `output/V5/V5.1/封面/` 和 `output/V5/V5.1/场景设计/`。重拍前换一个空的工作目录，以免复用上次的场景底图。
+
+</details>
+
 ## 观看和回听
+
+浏览器实时绘制 Three.js 场景和四语歌词。右下角可在风铃主旋律、三吉他与贝斯两种合成回听之间切换。想听初音ミク原唱，选「选取本地原曲…」并打开约 4 分 24 秒的同版录音。文件只在浏览器本地读取。[在线播放 V5.0](https://somevincentzyumaths.github.io/orangestar-kaisei-pv/) · [V4.7 成片](https://github.com/SomeVincentZyuMaths/orangestar-kaisei-pv/releases/tag/v4.7)
 
 ### V5 本地启动
 
