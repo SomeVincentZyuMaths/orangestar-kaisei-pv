@@ -40,6 +40,8 @@ async function harbourFilm(w,h,timings,sharedRenderer,includeBay=true) {
   if(terrace)lighting.defines.KAISEI_38=1;
   if(ensemble)lighting.defines.KAISEI_40=1;
   if(annotated)lighting.defines.KAISEI_42=1;
+  const summer=timings.summerBay?await import('./channel.js'):null;
+  if(summer)lighting.defines.SUMMER_BAY=1;
   if(timings.rainTerrace)lighting.defines.RAIN_TERRACE=1;
   const files=['noise.glsl','paint.vert','paint.frag','sky.frag','finish.frag'];
   if(lighting)files.push('light.glsl');
@@ -61,6 +63,11 @@ async function harbourFilm(w,h,timings,sharedRenderer,includeBay=true) {
     [terraceSource,coastSource,seaSource,worldSource='',materials='']=await Promise.all(modules.map(async name=>{
       const r=await fetch('./'+name);if(!r.ok)throw Error('Missing '+name);return r.text();
     }));
+  }
+  if(summer){
+    const response=await fetch('./channel.glsl');
+    if(!response.ok)throw Error('Missing channel lighting');
+    seaSource=(await response.text())+'\n'+seaSource;
   }
   if(timings.rainTerrace){
     const weather=await fetch('./squall.glsl');
@@ -95,14 +102,14 @@ async function harbourFilm(w,h,timings,sharedRenderer,includeBay=true) {
     memories=await stage.buildMemories(scene,loader);
   }
   const bench=annotated?(await import('./bench.js')).carveBench:null;
-  const terrain=coastal?(await import('./shore.js')).buildWaterfront():buildHarbor(Boolean(lighting),crossing,bench);
+  const terrain=coastal?(await import('./shore.js')).buildWaterfront():buildHarbor(Boolean(lighting),crossing,bench,summer?.headlands);
   const harbor=new THREE.Mesh(terrain,paint);scene.add(harbor);
   let arrangement,offshore,overlook,porchLight,bay,bayLight;
   const terraceArt=terrace?await import('./terrace.js'):null;
   const edition=terrace?await import('./direction.js'):null;
   if(reprise){
     const {buildOverlook,overlookAt,overlookYaw}=await import('./overlook.js');
-    offshore=new THREE.Mesh((await import('./shore.js')).buildOffshore(),paint);
+    offshore=summer?new THREE.Group():new THREE.Mesh((await import('./shore.js')).buildOffshore(),paint);
     overlook=new THREE.Mesh(buildOverlook(terraceArt?.detailOverlook,terraceArt?.innerFronds,terraceArt),paint);
     for(const mesh of [offshore,overlook]){mesh.layers.enable(1);scene.add(mesh);}
     arrangement=await (await import('./score-scene.js')).scoreScene(null,timings.lines,160,!vocalScore);
@@ -112,14 +119,20 @@ async function harbourFilm(w,h,timings,sharedRenderer,includeBay=true) {
   const shadowMat=new THREE.MeshBasicMaterial({side:THREE.DoubleSide});
   scene.overrideMaterial=shadowMat;renderer.setRenderTarget(depth);renderer.clear();renderer.render(scene,shadowCamera);
   if(terrace)porchLight=terraceArt.terraceShadow(renderer,scene);
-  if(terrace&&includeBay){
-    bay=(await import('./coast.js')).createBay(paint);
+  if(terrace&&(includeBay||summer)){
+    bay=(await import('./coast.js')).createBay(paint,Boolean(summer));
+    if(summer)summer.fitOut(bay,paint);
     scene.add(bay.group);harbor.visible=offshore.visible=overlook.visible=false;
     const sun=new THREE.Vector3(-.25,.267,-.94).normalize(),focus=new THREE.Vector3(11,3,-99);
-    const lens=new THREE.OrthographicCamera(-45,45,45,-45,1,193);
-    lens.position.copy(focus).addScaledVector(sun,93);lens.lookAt(focus);lens.updateMatrixWorld();
-    const target=new THREE.WebGLRenderTarget(2048,2048);
-    target.depthTexture=new THREE.DepthTexture(2048,2048,THREE.UnsignedIntType);
+    const extent=summer?80:45, pixels=summer && h>500 ? 4096 : 2048;
+    if(summer){
+      focus.set(0,4,-66);
+      harbor.visible=true;
+    }
+    const lens=new THREE.OrthographicCamera(-extent,extent,extent,-extent,1,summer?284:193);
+    lens.position.copy(focus).addScaledVector(sun,summer?142:93);lens.lookAt(focus);lens.updateMatrixWorld();
+    const target=new THREE.WebGLRenderTarget(pixels,pixels);
+    target.depthTexture=new THREE.DepthTexture(pixels,pixels,THREE.UnsignedIntType);
     renderer.setRenderTarget(target);renderer.clear();renderer.render(scene,lens);
     bayLight={sun,matrix:new THREE.Matrix4().multiplyMatrices(lens.projectionMatrix,lens.matrixWorldInverse),depth:target.depthTexture};
     bay.group.visible=false;harbor.visible=offshore.visible=overlook.visible=true;
@@ -138,7 +151,7 @@ async function harbourFilm(w,h,timings,sharedRenderer,includeBay=true) {
   }
   const skySource=coastal?skyFrag.replace('#include <harbour_light>','#include <harbour_light>\n'+coastalSky):skyFrag;
   const sky=screen(skySource,false,lighting?.defines),finish=screen(finishFrag,false,lighting?.defines??(timings.version==='3.1'?{FLIGHT_EDITION:1}:{}));
-  const inkLayer=await lettering(renderer,timings.lines,w/h,scene,Boolean(lighting),coastal||reprise,reprise,terrace,ensemble,timings.visualCredit);
+  const inkLayer=await lettering(renderer,timings.lines,w/h,scene,Boolean(lighting),coastal||reprise,reprise,terrace,ensemble,timings.visualCredit,Boolean(summer));
   const tracePoint=new THREE.Vector3(),tracePose=crossing?new THREE.Object3D():null,segments=36;
   const strokes=[[-1,0xf2aeb9],[1,0xf9db97]].map(([side,tint])=>{
     const geo=new THREE.BufferGeometry(),points=new Float32Array((segments+1)*6),idx=[];
@@ -186,21 +199,23 @@ async function harbourFilm(w,h,timings,sharedRenderer,includeBay=true) {
   }
   function draw(t,output=null){
     fly(plane,t);frameCamera(camera,t,plane);updateTraces(t);const state=weather(t);
+    if(summer&&!timings.cleanScene)summer.frameFlight(camera,plane,t);
     if(annotated){plane.updateMatrixWorld();u.sheetInverse.value.copy(plane.matrixWorld).invert();}
-    const porch=edition?.terraceShot(t),water=edition?.waterShot(t);
+    const porch=edition?.terraceShot(t),closeup=edition?.waterShot(t);
+    const water=closeup||(summer&&!porch&&t>=101.17&&t<240.39);
     if(terrace){
       const light=porch?porchLight:water?bayLight:null;
       u.terraceView.value=porch?1:0;u.waterView.value=water?1:0;
       u.sunDir.value=light?.sun??sunDir;
       u.sunMatrix.value=light?.matrix??sunMatrix;
       u.shadowDepth.value=light?.depth??depth.depthTexture;
-      harbor.visible=flags.visible=offshore.visible=!porch&&!water;
-      overlook.visible=!water;
+      harbor.visible=flags.visible=offshore.visible=!porch&&!closeup;
+      overlook.visible=!closeup;
       if(bay){bay.group.visible=water;if(water)bay.afloat(t);}
     }
     const memory=memories?.(t);
     if(coastal)harbor.visible=plane.visible=flags.visible=garden.visible=!memory;
-    inkLayer.beforeScene?.(t,camera);
+    inkLayer.beforeScene?.(t,camera,summer?.typeLift(t));
     for(const k of ['day','night','shower','wind'])u[k].value=state[k];
     arrangement?.frame(t,u);
     u.clockTime.value=t;
@@ -278,7 +293,11 @@ async function record(canvas,draw,job) {
 
 async function main(){
   const [job,timing]=await Promise.all([fetch(endpoint('/job')).then(r=>r.json()),fetch('/timing.json').then(r=>r.json())]);
-  const {draw,canvas,gpu}=await film(job.width,job.height,timing,job);
+  if(job.printScore)document.body.id='v5';
+  const world=await film(job.width,job.height,timing,job);
+  const {canvas,gpu}=world;
+  const print=job.printScore?await import('./print.js'):null;
+  const draw=print?await print.composite(world,timing):world.draw;
   if(!token){
     document.documentElement.dataset.edition=timing.version;
     const audio=document.querySelector('audio');audio.src='/audio.mp3';audio.hidden=false;
@@ -296,6 +315,7 @@ async function main(){
     }
     await post('/complete');return;
   }
-  await record(canvas,draw,job);
+  if(print)await print.recordFrames(world.renderer,draw,job,post);
+  else await record(canvas,draw,job);
 }
 if(!document.querySelector('#v5'))main().catch(fail);

@@ -303,6 +303,9 @@ void main(){
   #ifdef KAISEI_42
   col=returnAir(col,dir);
   #endif
+  #ifdef SUMMER_BAY
+  if(dir.y>0.)col=channelSky(col,dir);
+  #endif
   #ifdef RAIN_TERRACE
   if(terraceView>.5)col=rainHorizon(col,dir);
   #endif

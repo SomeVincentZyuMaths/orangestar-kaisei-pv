@@ -326,6 +326,9 @@ void main(){
   }
 #endif
   float haze=(1.-exp(-max(0.,distanceToEye-6.)*.0026))*.71;
+  #ifdef SUMMER_BAY
+  haze*=.48;
+  #endif
   #ifdef KAISEI_37
   if(abs(materialKind-34.)<.4)col+=linearRGB(vec3(.91,.55,.24))*(.43+.21*(1.-clear));
   #endif
@@ -340,6 +343,12 @@ void main(){
   col=mix(col,col*vec3(.47,.51,.74)+vec3(.015,.013,.045),night*.90);
   #ifdef KAISEI_42
   if(paper)col=paperLight(col,linearRGB(base),objectPoint,n,view,.31+.69*sun);
+  #ifdef SUMMER_BAY
+  if(paper && waterView>.5){
+    float fold=clamp(.5+.5*n.y,0.,1.);
+    col*=mix(vec3(.68,.81,1.09),vec3(1.26,1.12,1.03),fold);
+  }
+  #endif
   if(materialKind<1.5||stone||abs(materialKind-32.)<.4||abs(materialKind-39.)<.4||abs(materialKind-41.)<.4)
     col=limewash(col,P,n,sun,clear);
   if(abs(materialKind-50.)<.4){

@@ -64,7 +64,11 @@ vec3 bayWater(vec3 ray,float dist){
   col+=vec3(.19,.24,.19)*tiny;
   #endif
   // A weak contact shadow follows the moored hull. No propulsion wake.
+  #ifdef SUMMER_BAY
+  vec2 h=(p-vec2(-23.5,-64.))/.86;
+  #else
   vec2 h=p-vec2(-10.,-59.);
+  #endif
   vec2 local=vec2(dot(h,vec2(.969,.247)),dot(h,vec2(-.247,.969)));
   float footprint=length((local-vec2(.12,.05))*vec2(.30,1.10));
   col*=1.-.29*(1.-smoothstep(.66,1.73,footprint));
@@ -85,5 +89,8 @@ vec3 bayWater(vec3 ray,float dist){
   col=scoredSea(col,upperWater);
 #endif
   col=mix(col,linearRGB(vec3(.84,.92,.87)),clamp(froth,0.,.83));
+  #ifdef SUMMER_BAY
+  col=channelWater(col,p,ray,n,slope,px,dist,shore,bed);
+  #endif
   return mix(col,skyBase(vec3(ray.x,.012,ray.z)),smoothstep(175.,1250.,dist)*.26);
 }

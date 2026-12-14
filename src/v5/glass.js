@@ -2,19 +2,20 @@ import * as THREE from 'three';
 
 // Draw the graded scene into a mipmapped texture. Only this layer is diffused.
 // The high resolution score lives on its own transparent canvas.
-export function makeGlass(world, harbourHeight) {
+export function makeGlass(world, harbourHeight, grade, overlay) {
   const {renderer, canvas} = world;
   const target = height => new THREE.WebGLRenderTarget(height * 16 / 9, height, {
     depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter,
   });
-  const village = target(canvas.height), harbour = target(harbourHeight);
+  const village = target(canvas.height);
+  const harbour = harbourHeight === canvas.height ? village : target(harbourHeight);
   const uniforms = {
     image: {value: null}, firstRow: {value: 0}, amount: {value: 0},
-    lyric: {value: 0}, strength: {value: 0},
+    lyric: {value: 0}, strength: {value: 0}, scoreInk: {value: overlay}, videoRange: {value: false},
   };
   const camera = new THREE.Camera();
   const pass = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
-    uniforms, depthTest: false, depthWrite: false,
+    uniforms, depthTest: false, depthWrite: false, defines: overlay ? {PRINT_SCORE: 1} : {},
     vertexShader: `
       varying vec2 st;
       void main() {
@@ -24,6 +25,10 @@ export function makeGlass(world, harbourHeight) {
     fragmentShader: `
       varying vec2 st;
       uniform sampler2D image;
+      #ifdef PRINT_SCORE
+      uniform sampler2D scoreInk;
+      uniform bool videoRange;
+      #endif
       uniform float firstRow, amount, lyric, strength;
       void main() {
         vec2 size = vec2(1920., 1080.);
@@ -47,18 +52,28 @@ export function makeGlass(world, harbourHeight) {
         float tint = mix(.25,.47,smoothstep(.14,.83,luma));
         float shade = max(veil*tint, sides*strength*(title*.29 + foot*.24));
         vec3 color = mix(sharp, soft, .89*veil);
-        gl_FragColor = vec4(mix(color, vec3(.039,.111,.15), shade), 1.);
+        color = mix(color, vec3(.039,.111,.15), shade);
+        #ifdef PRINT_SCORE
+        vec4 ink = texture2D(scoreInk, st);
+        color = ink.rgb + color * (1. - ink.a);
+        // Chromium's D3D11 AVC path takes full-range Rec.709. Fit luma to
+        // 16..235 and chroma to 16..240 before quantisation, once.
+        if (videoRange) color = (224.*color + 16. - 5.*dot(color,vec3(.2126,.7152,.0722)))/255.;
+        #endif
+        gl_FragColor = vec4(color, 1.);
       }`,
   }));
   pass.frustumCulled = false;
-  return (time, {top, header, staff, level}) => {
+  return (time, {top, header, staff, level}, videoRange = false) => {
+    uniforms.videoRange.value = videoRange;
     const plate = world.isHarbour(time) ? harbour : village;
     uniforms.image.value = plate.texture;
     uniforms.firstRow.value = top;
     uniforms.lyric.value = header;
     uniforms.amount.value = staff;
     uniforms.strength.value = level;
-    world.draw(time, plate);
+    if (grade) grade(time, plate);
+    else world.draw(time, plate);
     renderer.setRenderTarget(null);
     renderer.render(pass, camera);
   };

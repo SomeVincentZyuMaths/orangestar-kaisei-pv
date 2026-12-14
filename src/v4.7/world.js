@@ -10,8 +10,8 @@ const credits=(visualCredit)=>[
   [253.2,258.3,'財前瑞樹','Three-Guitar TAB',.42],
   [258.0,263.3,visualCredit || 'GPT-6.2-Astra in Codex','Visual Production',visualCredit ? -.19 : -.32],
 ];
-export async function lettering(renderer,lines,aspect,scene,linearScene,coastal,reprise,terrace,ensemble,visualCredit){
-  const frame=await plate(renderer,lines,aspect,scene,linearScene,'apricot');
+export async function lettering(renderer,lines,aspect,scene,linearScene,coastal,reprise,terrace,ensemble,visualCredit,summer=false){
+  const frame=await plate(renderer,lines,aspect,scene,linearScene,'apricot',summer);
   const air=frame.beforeScene;
   const viewport=renderer.getDrawingBufferSize(new THREE.Vector2());
   const pages=credits(visualCredit).map(([start,end,title,reading,x],i)=>{
@@ -19,14 +19,15 @@ export async function lettering(renderer,lines,aspect,scene,linearScene,coastal,
     p.root.traverse(o=>{
       if(!o.material?.isShaderMaterial)return;
       o.material.defines.APRICOT_AIR_INK=1;
+      if(summer)o.material.defines.SUMMER_INK=1;
       o.material.depthTest=false;
       o.renderOrder=100;
     });
     scene.add(p.root);
     return {start,end,x,p};
   });
-  frame.beforeScene=(t,camera)=>{
-    air(t,camera);
+  frame.beforeScene=(t,camera,lift)=>{
+    air(t,camera,lift);
     for(const {start,end,x,p} of pages){
       const u=(t-start)/(end-start);
       p.root.visible=u>=0&&u<1;

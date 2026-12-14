@@ -382,7 +382,7 @@ function cypress(g,x,y,z,height,seed) {
   }
 }
 
-export function buildHarbor(detailedSurfaces=false,seaward=false,carveBench=null) {
+export function buildHarbor(detailedSurfaces=false,seaward=false,carveBench=null,headlands=null) {
   const g=new Drawing(), floor=3.4;
   g.detailedSurfaces=detailedSurfaces; g.seaward=seaward;
   coast(g);
@@ -435,7 +435,31 @@ export function buildHarbor(detailedSurfaces=false,seaward=false,carveBench=null
   for(const s of [-1,1])g.stem([s*5.28,3.22,-2.1],[s*5.28,9.94,-2.1],.060,.040,0x879799,9);
   const rope=x=>9.18+.025*x*x;
   for(let i=0;i<32;i++){const x=-5.28+i*10.56/32,n=x+10.56/32;g.stem([x,rope(x),-2.1],[n,rope(n),-2.1],.020,.020,ink,5);}
-  // Distant headlands carry just enough hue to separate them from open water.
+  if(headlands)headlands(g);
+  else simpleHeadlands(g,seaward);
+  if(seaward){
+    const rng=seeded(343);
+    for(let k=0;k<64;k++){
+      const x=(rng()-.5)*161,z=47+rng()*18;
+      const ground=4.12+(z-47)*.20+Math.sin(x*.076)*1.3;
+      cypress(g,x,ground-1.0,z,2.2+rng()*3.6,330+k);
+    }
+    for(const side of [-1,1])for(let j=0;j<6;j++){
+      const x=side*(7.1+j*4.22);
+      g.stem([x,.61,-32.12],[x,.99,-32.12],.115,.091,ink,8);
+      g.stem([x,.95,-32.12],[x,1.06,-32.12],.14,.135,blue,8);
+    }
+  }
+  for(let i=0;i<8;i++) {
+    const z=-32-i*1.65;g.box(4.2,.31,z,2.17,.29,1.61,0xcda98c,4);
+    for(let s of [-1,1])g.stem([4.2+s*.88,.453,z],[4.2+s*.88,.460,z],.033,.033,0x797d79,8);
+    if(i%2===0)for(const dx of [-.93,.93])g.stem([4.2+dx,-.45,z],[4.2+dx,.88,z],.085,.076,0x9b9785,7);
+  }
+  for(let i=0;i<4;i++){const z=-25.44-i*1.64;g.box(4.2,.31,z,2.17,.29,1.61,0xcda98c,4);}
+  return g.geometry();
+}
+
+function simpleHeadlands(g,seaward){
   for(const s of [-1,1]){
     const shore=(k,j)=>{
       const x=s*(23.5+k*3.7),z=-51-k*.85+Math.sin(k*.42)*4.6;
@@ -469,26 +493,6 @@ export function buildHarbor(detailedSurfaces=false,seaward=false,carveBench=null
     }
   }
   boat(g,-10,-59,1.14,1);boat(g,14,-78,1.0,-1);boat(g,-26,-55,.73,-1);
-  if(seaward){
-    const rng=seeded(343);
-    for(let k=0;k<64;k++){
-      const x=(rng()-.5)*161,z=47+rng()*18;
-      const ground=4.12+(z-47)*.20+Math.sin(x*.076)*1.3;
-      cypress(g,x,ground-1.0,z,2.2+rng()*3.6,330+k);
-    }
-    for(const side of [-1,1])for(let j=0;j<6;j++){
-      const x=side*(7.1+j*4.22);
-      g.stem([x,.61,-32.12],[x,.99,-32.12],.115,.091,ink,8);
-      g.stem([x,.95,-32.12],[x,1.06,-32.12],.14,.135,blue,8);
-    }
-  }
-  for(let i=0;i<8;i++) {
-    const z=-32-i*1.65;g.box(4.2,.31,z,2.17,.29,1.61,0xcda98c,4);
-    for(let s of [-1,1])g.stem([4.2+s*.88,.453,z],[4.2+s*.88,.460,z],.033,.033,0x797d79,8);
-    if(i%2===0)for(const dx of [-.93,.93])g.stem([4.2+dx,-.45,z],[4.2+dx,.88,z],.085,.076,0x9b9785,7);
-  }
-  for(let i=0;i<4;i++){const z=-25.44-i*1.64;g.box(4.2,.31,z,2.17,.29,1.61,0xcda98c,4);}
-  return g.geometry();
 }
 
 export function buildPennants() {

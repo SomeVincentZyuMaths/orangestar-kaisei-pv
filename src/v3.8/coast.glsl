@@ -39,6 +39,18 @@ void coastSurface(vec3 n,inout vec3 base,inout float rough,inout float relief){
 
 vec3 coastLight(vec3 col,vec3 albedo,vec3 n,vec3 view,float sun){
   float grazing=pow(1.-abs(dot(n,view)),2.4);
+  #ifdef SUMMER_BAY
+  if(abs(materialKind-41.)<.4||abs(materialKind-37.)<.4){
+    // Stronger red ochre paint and sunlit sailcloth against the blue channel.
+    float red=smoothstep(.09,.36,albedo.r-albedo.g);
+    col*=mix(vec3(1.),vec3(1.52,.71,.57),red);
+    albedo*=mix(vec3(1.),vec3(1.32,.66,.52),red);
+  }
+  if(abs(materialKind-51.)<.4){
+    vec3 sky=skyBase(reflect(-view,n));
+    return mix(vec3(.008,.055,.085),sky,.08+.21*grazing);
+  }
+  #endif
   if(abs(materialKind-43.)<.4||abs(materialKind-46.)<.4){
     float mottling=wash(P.xz*vec2(.17,.23)+P.y*.061);
     float scree=wash(P.xz*.54+P.y*.13);
@@ -52,12 +64,26 @@ vec3 coastLight(vec3 col,vec3 albedo,vec3 n,vec3 view,float sun){
     land*=.75+.20*ridge+.12*mottling+.05*scree;
     float distanceToEye=distance(eye,P);
     float air=smoothstep(56.,238.,distanceToEye);
+    #ifdef SUMMER_BAY
+    float needles=wash(P.xz*2.4+P.y*.97);
+    float crowns=wash(P.xz*.79+P.y*.38);
+    land*=vec3(.76,1.01,1.012)*(.65+.54*crowns+.15*needles);
+    land+=vec3(.16,.19,.048)*smoothstep(.46,.73,.6*needles+.4*crowns)*ridge;
+    land+=vec3(.17,.15,.06)*ridge*ridge*smoothstep(.2,.64,mottling);
+    return linearRGB(mix(land,vec3(.41,.69,.81),.012+.37*air));
+    #endif
     vec3 haze=mix(vec3(.53,.67,.67),vec3(.69,.78,.79),air);
     return linearRGB(mix(land,haze,.08+.49*air));
   }
   if(abs(materialKind-49.)<.4||abs(materialKind-47.)<.4){
     col+=albedo*vec3(.19,.215,.215);
     float air=smoothstep(36.,186.,distance(P,eye));
+    #ifdef SUMMER_BAY
+    float facing=max(0.,dot(n,normalize(vec3(-.82,.37,.48))));
+    float weathering=wash(P.xz*vec2(3.13,2.08)+.49*P.y);
+    col*=.75+.27*facing+.26*weathering;
+    return mix(col+albedo*vec3(.18,.15,.09)*facing,linearRGB(vec3(.40,.65,.74)),.026+.22*air);
+    #endif
     return mix(col,linearRGB(vec3(.60,.71,.71)),.24+.30*air);
   }
   if(abs(materialKind-42.)<.4){
@@ -78,12 +104,24 @@ vec3 coastLight(vec3 col,vec3 albedo,vec3 n,vec3 view,float sun){
   }
   if(abs(materialKind-41.)<.4){
     float fromSea=.37+.63*max(0.,dot(n,normalize(vec3(-.27,.18,.87))));
+    #ifdef SUMMER_BAY
+    float side=smoothstep(-.69,.65,dot(n,normalize(vec3(-.92,.24,.38))));
+    col*=mix(vec3(.58,.69,.83),vec3(1.28,1.16,1.02),side);
+    col+=vec3(.17,.085,.032)*pow(grazing,2.)*side;
+    #endif
     return col+albedo*(vec3(.20,.245,.27)*fromSea+vec3(.09,.066,.041))*(1.-.53*sun);
   }
   if(materialKind>35.5&&materialKind<40.5){
     col+=albedo*vec3(.15,.19,.21)*(.58+.42*max(0.,n.y));
     if(abs(materialKind-38.)<.4){
       float wet=1.-smoothstep(.13,.72,P.y);
+      #ifdef SUMMER_BAY
+      float shade=smoothstep(-.05,.97,n.y)*(.55+.45*wash(P.xz*1.6+P.y));
+      float fleck=wash(P.xz*3.4+P.y*3.17);
+      col*=.51+.85*shade+.24*fleck;
+      col+=vec3(.16,.122,.063)*shade*smoothstep(.37,.66,fleck);
+      col=mix(col,col*vec3(.33,.62,.73),wet*.87);
+      #endif
       col=mix(col,skyBase(reflect(-view,n)),(.025+.17*grazing)*wet);
     }
   }

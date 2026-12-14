@@ -103,6 +103,13 @@ const fragment = `
         .145*texture2D(atlas,page+.66*slip).rgb+.075*texture2D(atlas,page+slip).rgb;
     }
     #endif
+    #ifdef SUMMER_INK
+    // A hairline of warm umber stays visible against cream clouds and sails.
+    vec2 dx = .95*dFdx(page), dy = .95*dFdy(page);
+    float rim = max(max(texture2D(atlas,page+dx).g,texture2D(atlas,page-dx).g),
+                    max(texture2D(atlas,page+dy).g,texture2D(atlas,page-dy).g));
+    m.g = max(m.g,.87*rim);
+    #endif
     float cover = max(m.g,max(m.r,m.b));
     if(cover < .008) discard;
     float highlight = accent*smoothstep(sung.x-.012,sung.x+.008,page.x)*
@@ -130,6 +137,10 @@ const fragment = `
     face=mix(vec3(.98,.43,.15),vec3(1.,.966,.78),fold);
     sungFace=mix(vec3(.98,.28,.13),vec3(1.,.97,.84),fold);
     roman=mix(vec3(1.,.78,.52),vec3(.60,.255,.115),sun);
+    #ifdef SUMMER_INK
+    outline=vec3(.048,.021,.028);
+    roman=mix(vec3(1.,.81,.55),vec3(.91,.38,.145),sun);
+    #endif
     #endif
     vec3 ink = mix(outline,mix(face,sungFace,(.65+.35*coastal)*highlight),m.r/cover);
     ink = mix(ink,roman,m.b/cover);

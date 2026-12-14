@@ -6,7 +6,7 @@ const tau=2*Math.PI;
 const cream=0xf4e6cc,teak=0xa77350,bronze=0x817765,rigging=0x667370;
 const up=()=>[0,1,0];
 
-function cutter(){
+export function cutter(summer,jib=0xd59577){
   const g=new Drawing();
   // Each station shares its sheer, boot stripe and gunwale with the deck.
   // The fuller stern and fine bow meet the water below the lowest visible plank.
@@ -54,6 +54,19 @@ function cutter(){
   flat(-2.18,.83,0,.10,.12,.93,teak);flat(-.20,1.21,0,.58,.078,.51,teak);
   for(let i=0;i<4;i++)flat(-.42+.14*i,1.256,0,.032,.022,.45,0xd1ac7f);
   g.stem([.13,.82,0],[.13,6.74,0],.069,.037,0xb39874,12,36);
+  if(summer){
+    g.tri([.13,6.78,0],[1.27,6.66,.18],[.13,6.49,0],0xd73125,37,[0,0,1]);
+    for (const side of [-1,1]) {
+      for (const px of [-1.73,-.82,.46]) {
+        const [x,w,h]=station((px+2.93)/6.32);
+        const z=side*(w+.04);
+        g.stem([x,h+.38,side*w*.94],[x,h-.03,z],.011,.011,teak,6,36);
+        for (const [offset,radius,color] of [[0,.09,0x344957],[.082,.11,cream],[.35,.085,0x344957]])
+          g.stem([x,h-offset,z],[x,h-offset-.084,z],radius,radius,color,10,36);
+        g.stem([x,h-.16,z],[x,h-.36,z],.11,.09,cream,10,36);
+      }
+    }
+  }
   g.stem([.13,1.43,0],[-2.63,1.67,.18],.052,.039,teak,12,36);
   const line=(a,b,r,c=rigging,sag=0)=>rope(g,u=>a.map((v,i)=>v+(b[i]-v)*u-(i===1?4*sag*u*(1-u):0)),sag?12:1,r,c);
   line([.13,6.63,0],[3.29,1.04,0],.015);
@@ -73,7 +86,15 @@ function cutter(){
         a[1]+(peak[1]-a[1])*v+(b[1]-a[1])*u*width-.12*Math.sin(Math.PI*u)*width,
         a[2]+(peak[2]-a[2])*v+(b[2]-a[2])*u*width+(main?1:-.77)*belly];
     };
-    skin(g,20,24,cloth,()=>[0,0,1],main?0xffeed1:0xd59577,37);
+    skin(g,20,24,cloth,()=>[0,0,1],main?0xffeed1:jib,37);
+    if(summer && main){
+      for(const [a,b,tone] of [[.105,.15,0x195a76],[.171,.188,0xe66838],[.74,.768,0x195a76]])
+        skin(g,20,3,(u,v)=>{
+          const p=cloth(u,a+(b-a)*v);
+          p[2]+=.008;
+          return p;
+        },()=>[0,0,1],tone,37);
+    }
     for(const u of [0,1])rope(g,v=>cloth(u,v),20,.013,main?0xc9b697:0xb27c65,37);
     rope(g,u=>cloth(u,0),18,.017,0xbca383,37);
     for(let k=1;k<7;k++){
@@ -91,7 +112,7 @@ function cutter(){
 const jetX=14,jetZ=-100,dx=.92,dz=-.392;
 function jet(s,y,w){return [jetX+s*dx-w*dz,y,jetZ+s*dz+w*dx];}
 const wetStone=[0x787a71,0x908b7f,0xa09885,0x79878a,0x9d9c8e,0x7d8783,0xa39485];
-function boulder(g,x,y,z,rx,ry,rz,angle,rand,kind=38){
+export function boulder(g,x,y,z,rx,ry,rz,angle,rand,kind=38){
   const first=g.normal.length;
   const sides=6+Math.floor(rand()*3),shift=rand()*.62,slant=rand()*.22;
   const lower=[],middle=[],upper=[],radii=Array.from({length:sides},()=>.75+.34*rand());
@@ -310,7 +331,7 @@ function gull(){
   }
   return g.geometry();
 }
-export function createBay(material){
+export function createBay(material,summer=false){
   const g=new Drawing();
   island(g,111,-162,56,42,16,151,true);
   island(g,123,-219,78,43,25,289);
@@ -319,7 +340,7 @@ export function createBay(material){
   island(g,-141,-262,82,39,20,917);
   breakwater(g);lighthouse(g);
   const coast=new THREE.Mesh(g.geometry(),material);
-  const hull=cutter(),boat=new THREE.Mesh(hull,material),distant=new THREE.Mesh(hull,material);
+  const hull=cutter(summer),boat=new THREE.Mesh(hull,material),distant=new THREE.Mesh(hull,material);
   const group=new THREE.Group();
   for(const mesh of [coast,boat,distant]){mesh.layers.enable(1);group.add(mesh);}
   distant.scale.setScalar(.48);
@@ -340,5 +361,5 @@ export function createBay(material){
     });
   };
   afloat(0);
-  return {group,afloat};
+  return {group,afloat,boat,birds};
 }

@@ -44,15 +44,24 @@ const shotDir=value('--still-dir','');
 if(stills&&!shotDir)throw Error('--stills requires --still-dir');
 const threeBuild=value('--three-dir',process.env.KAISEI_THREE_BUILD)||path.dirname(require.resolve('three'));
 await access(path.join(threeBuild,'three.module.js'));
-const job={first,count,fps,width,height,stills};
+const scoreDir=value('--score-dir','');
+const cleanScene=annotated && argv.includes('--clean-scene');
+const sceneData=cleanScene ? value('--scene-data','') : '';
+const job={first,count,fps,width,height,stills,printScore:Boolean(scoreDir)};
 const audio=path.join(project,'music',stem+'.mp3'),font=path.join(here,'../assets/fonts/ShipporiMincho-Regular.ttf');
 const tempName='orangestar-kaisei-v'+version.replace('.','');
 const scratch=path.resolve(value('--work-dir',process.env.KAISEI_RENDER_TEMP||path.join(process.platform==='win32'?'D:/temp/codex':os.tmpdir(),tempName)));
 const pictureReel=reels&&argv.includes('--picture-reel');
 const webDir=value('--web-dir','');
+const gradeDir=value('--grade-dir','');
+if(scoreDir){
+  const completeWorld=annotated && argv.includes('--summer-bay') && argv.includes('--coda-world-plate') && argv.includes('--rain-terrace');
+  if(!completeWorld || !pictureReel || !gradeDir || webDir || preview || width!==1920 || height!==1080 || fps!==60)
+    throw Error('Use src/v5.1/export.py for the 1080p60 score print');
+}
 if(webDir && (!annotated || !argv.includes('--coda-world-plate') || !argv.includes('--rain-terrace')))
   throw Error('The static player needs the complete V4.2 world and V4.10 terrace');
-let spectrumFile=value('--spectrum-file','');
+let spectrumFile=value('--spectrum-file',sceneData ? path.join(sceneData,'spectrum.bin') : '');
 if(!webDir&&reels&&!pictureReel&&!preview&&!stills&&width*height>=1600*900&&count>12*fps){
   const {exportReels}=await import('../v3.4/export.mjs');
   let analysis;
@@ -166,6 +175,14 @@ if(annotated && argv.includes('--coda-world-plate')){
   fixedFiles.set('/lettering.js',path.join(here,'../v4.7/world.js'));
   fixedFiles.set('/plate-base.js',path.join(here,'../v4.5/world.js'));
 }
+const summerBay=annotated && argv.includes('--summer-bay');
+if(summerBay){
+  for(const name of ['channel.js','channel.glsl'])
+    fixedFiles.set('/'+name,path.join(here,'../v5.1',name));
+}
+if(sceneData)fixedFiles.set('/arrangement.bin',path.join(sceneData,'arrangement.bin'));
+if(cleanScene)
+  fixedFiles.set('/lettering.js',path.join(here,'../v5.1/clean.js'));
 const rainTerrace=annotated && argv.includes('--rain-terrace');
 if(rainTerrace){
   const art=path.join(here,'../v4.10');
@@ -173,7 +190,15 @@ if(rainTerrace){
   fixedFiles.set('/original-direction.js',fixedFiles.get('/direction.js'));
   for(const name of ['terrace.js','direction.js','squall.glsl'])fixedFiles.set('/'+name,path.join(art,name));
 }
-if(reels&&!webDir){
+if(scoreDir){
+  for(const name of ['score.js','glass.js','header.js'])fixedFiles.set('/'+name,path.join(here,'../v5',name));
+  for(const name of ['print.js','grade.js','grade.glsl'])fixedFiles.set('/'+name,path.join(here,'../v5.1',name));
+  for(const name of ['font.woff2','bold.woff2','chinese.woff2','events.json','voice.bin','mix.bin','layout.bin','arrangement.bin','spectrum.bin'])
+    fixedFiles.set('/'+name,path.join(scoreDir,name));
+  for(const name of ['grades.json','curves.bin','palette.bin'])
+    fixedFiles.set('/'+name,path.join(gradeDir,name));
+}
+if(reels&&!webDir&&!scoreDir&&!cleanScene){
   fixedFiles.set('/chinese.ttf',path.resolve(value('--zh-font',process.env.KAISEI_ZH_FONT||'C:/Windows/Fonts/NotoSerifSC-VF.ttf')));
   await access(fixedFiles.get('/chinese.ttf'));
 }
@@ -194,16 +219,24 @@ async function loadLrc(suffix) {
   const data=await readFile(path.join(project,'lyric',stem+suffix+'.lrc'),'utf8');
   return [...data.matchAll(/^\[(\d+):(\d+(?:\.\d+)?)\](.*)$/gm)].map(m=>({t0:60*Number(m[1])+Number(m[2]),text:m[3].trim()}));
 }
-const [jp,zh,romaji]=await Promise.all(['','.zh','.romaji'].map(loadLrc));
-const timingsFile=path.join(here,'../build/alignment.json');
-const timings=existsSync(timingsFile)?JSON.parse(await readFile(timingsFile,'utf8')):null;
-const originalLines=flight?(await import('../v3.1/score.mjs')).buildScore(timings):jp.map((s,i)=>{
-  const match=timings?.find(l=>Math.abs(l.t0-s.t0)<.015);
-  const next=jp[i+1]?.t0??s.t0+6;
-  return {t0:s.t0,t1:Math.min(next,match?.t1??Math.min(next,s.t0+6.8)),ja:s.text,
-    zh:zh.find(l=>Math.abs(l.t0-s.t0)<.015)?.text||'',romaji:romaji.find(l=>Math.abs(l.t0-s.t0)<.015)?.text||''};
-}).filter(l=>l.ja);
-const lines=vocalScore?(await import('../v4.1/english.mjs')).withEnglish(originalLines):originalLines;
+async function loadTiming(){
+  if(scoreDir||sceneData)return JSON.parse(await readFile(path.join(scoreDir||sceneData,'timing.json'),'utf8'));
+  const timingsFile=path.join(here,'../build/alignment.json');
+  const timings=existsSync(timingsFile)?JSON.parse(await readFile(timingsFile,'utf8')):null;
+  if(flight){
+    const original=(await import('../v3.1/score.mjs')).buildScore(timings);
+    return {lines:vocalScore?(await import('../v4.1/english.mjs')).withEnglish(original):original};
+  }
+  const [jp,zh,romaji]=await Promise.all(['','.zh','.romaji'].map(loadLrc));
+  const lines=jp.map((s,i)=>{
+    const match=timings?.find(l=>Math.abs(l.t0-s.t0)<.015);
+    const next=jp[i+1]?.t0??s.t0+6;
+    return {t0:s.t0,t1:Math.min(next,match?.t1??Math.min(next,s.t0+6.8)),ja:s.text,
+      zh:zh.find(l=>Math.abs(l.t0-s.t0)<.015)?.text||'',romaji:romaji.find(l=>Math.abs(l.t0-s.t0)<.015)?.text||''};
+  }).filter(l=>l.ja);
+  return {lines};
+}
+const {lines,visualCredit:defaultCredit}=await loadTiming();
 function stamp(t) {
   let ms=Math.round(t*1000);const h=Math.floor(ms/3600000);ms%=3600000;const m=Math.floor(ms/60000);ms%=60000;
   const two=x=>String(x).padStart(2,'0');return two(h)+':'+two(m)+':'+two(Math.floor(ms/1000))+','+String(ms%1000).padStart(3,'0');
@@ -218,13 +251,18 @@ async function begin() {
   if(ff||stills)throw Error('Invalid stream');
   await mkdir(path.dirname(output),{recursive:true});
   const tracks=flight?[]:(await Promise.all(['zh','romaji'].map(subtitles))).filter(Boolean);
-  const args=['-hide_banner','-loglevel','error','-nostdin','-y','-framerate',String(fps),'-f','mjpeg','-i','pipe:0'];
+  const args=['-hide_banner','-loglevel','error','-nostdin','-y','-framerate',String(fps)];
+  if(scoreDir)args.push('-r',String(fps),'-f','h264');
+  else args.push('-f','mjpeg');
+  args.push('-i','pipe:0');
   if(!pictureReel)args.push('-ss',String(first/fps),'-i',audio);
   for(const track of tracks)args.push('-f','srt','-i',track);
   args.push('-map','0:v:0');
   if(!pictureReel)args.push('-map','1:a:0');
   tracks.forEach((_,i)=>args.push('-map',String(2+i)+':s:0'));
-  args.push('-vf','scale=in_color_matrix=bt601:out_color_matrix=bt709:out_range=tv,format=yuv420p','-c:v','libx264','-preset','veryfast','-crf','17','-g',String(fps*2),
+  if(scoreDir)args.push('-c:v','copy','-bsf:v','h264_metadata=colour_primaries=1:transfer_characteristics=1:matrix_coefficients=1:video_full_range_flag=0',
+    '-color_primaries','bt709','-color_trc','bt709','-colorspace','bt709','-color_range','tv');
+  else args.push('-vf','scale=in_color_matrix=bt601:out_color_matrix=bt709:out_range=tv,format=yuv420p','-c:v','libx264','-preset','veryfast','-crf','17','-g',String(fps*2),
     '-x264-params','colorprim=bt709:transfer=bt709:colormatrix=bt709','-color_primaries','bt709','-color_trc','bt709','-colorspace','bt709');
   if(!pictureReel)args.push('-c:a','aac','-b:a','320k');
   if(tracks.length){args.push('-c:s','mov_text');tracks.forEach((f,i)=>{
@@ -248,8 +286,8 @@ async function handle(req,res) {
     if(sculpted && argv.includes('--audit-assets')) console.log('GET '+name);
     if(name==='/job'){reply(res,200,JSON.stringify(job),'application/json');return;}
     if(name==='/timing.json'){
-      const visualCredit=value('--visual-credit',undefined);
-      reply(res,200,JSON.stringify({lines,version,rainTerrace,visualCredit}),'application/json');return;
+      const visualCredit=value('--visual-credit',defaultCredit);
+      reply(res,200,JSON.stringify({lines,version,rainTerrace,summerBay,cleanScene,visualCredit}),'application/json');return;
     }
     const file=fixedFiles.get(name);if(!file){reply(res,404);return;}
     await access(file);res.setHeader('Content-Type',mime[path.extname(file)]||'application/octet-stream');
@@ -302,7 +340,7 @@ async function handle(req,res) {
   }else {reply(res,404);return;}
   reply(res,200);
 }
-const timer=setInterval(()=>{if(!preview&&Date.now()-lastActivity>(pictureReel&&ff?55000:150000))rejectJob(Error('Renderer stopped reporting progress'));},5000);
+const timer=setInterval(()=>{if(!preview&&Date.now()-lastActivity>(pictureReel&&ff&&!scoreDir?55000:150000))rejectJob(Error('Renderer stopped reporting progress'));},5000);
 timer.unref();
 try{
   server=createServer((req,res)=>handle(req,res).catch(e=>{
