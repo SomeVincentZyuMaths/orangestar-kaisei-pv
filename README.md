@@ -14,20 +14,47 @@
 ## B站投稿简介
 
 ```text
-原曲《快晴》｜Orangestar feat. 初音ミク
-词曲／P主：Orangestar（蜜柑星P）｜演唱／歌姬：初音未来（初音ミク）
+《快晴》 / Orangestar feat. 初音ミク
+词曲／P主｜Orangestar（蜜柑星P）
+演唱／歌姬｜初音ミク（初音未来）
 
-从雨巷飞向海边，等一句「さよなら」把天空唱晴。用 Three.js 搭景，让纸飞机穿过歌词。跟着四语字幕唱，或沿判定线看三把吉他怎样合奏。
+00:40，跟着金色的主音吉他，听一拍之后的回声。
+01:40，初音唱出「さよなら」，纸飞机穿过雨幕，整片天空放晴。
 
-三吉他 TAB 来自財前瑞樹分享的《快晴》PDF。和弦名按伴奏指型推断，蓝色虚线模拟一拍回声。贝斯、和声及鼓点为录音分析估计。
-扒谱作者的教学：https://www.youtube.com/watch?v=3eiqCmoDve8
-谱面出处：https://drive.google.com/file/d/12rio75uE88VxbuJC1SliFAGWzAsiMWu7/view
-PV 制作：GPT-6.2/6.3-Astra in Codex CLI
-项目源码与成片备份：https://github.com/SomeVincentZyuMaths/orangestar-kaisei-pv
+三吉他扒谱｜財前瑞樹《快晴》翻弹 TAB
+作者教学 https://www.youtube.com/watch?v=3eiqCmoDve8
+谱面 PDF https://drive.google.com/file/d/12rio75uE88VxbuJC1SliFAGWzAsiMWu7/view
+蓝色虚线模拟吉他回声，贝斯、和声及鼓点根据录音分析估算。
+
+PV 制作｜GPT-6.2/6.3-Astra in Codex CLI
+GitHub 仓库 https://github.com/SomeVincentZyuMaths/orangestar-kaisei-pv
 原曲、录音、歌词与谱面等版权归各自原作者及权利人所有。
 ```
 
-Orangestar feat. 初音ミク的 Three.js 二次创作 PV。V4.6 以雨巷、海港和纸飞机串起全曲，画面展示四语歌词、三吉他 TAB、估计贝斯音高和检测得到的鼓点。
+<details>
+<summary>B站投稿标题候选（展开后可逐条复制）</summary>
+
+```text
+把《快晴》的编曲画出来了！Orangestar feat. 初音ミク【GPT-6.2/6.3Astra制作编曲pv】
+```
+
+```text
+【GPT-6.2/6.3Astra制作编曲pv】快晴 / Orangestar feat. 初音ミク｜三吉他扒谱与全曲编曲可视化
+```
+
+```text
+当初音ミク唱出「さよなら」，整个世界都放晴了｜快晴【GPT-6.2/6.3Astra制作编曲pv】
+```
+
+```text
+你真的听清《快晴》里的每一把吉他了吗？【GPT-6.2/6.3Astra制作编曲pv】Orangestar × 初音ミク
+```
+
+```text
+【GPT-6.2/6.3Astra制作编曲pv】用代码重绘那个永远不会结束的夏天。快晴 / Orangestar feat. 初音ミク
+```
+
+</details>
 
 ## 观看和回听
 
