@@ -3,7 +3,11 @@ uniform mat4 reflectionVP;
 uniform float hasReflection;
 
 vec3 bayWater(vec3 ray,float dist){
+  #ifdef KAISEI_TOWN
+  float t=motionTime;
+  #else
   float t=clockTime;
+  #endif
   vec2 p=eye.xz+ray.xz*min(dist,2400.);
   float px=max(length(dFdx(p)),length(dFdy(p)));
   vec2 eddy=vec2(wash(p*.086+vec2(t*.018,1.6)),wash(p*.063-vec2(.7,t*.021)))-.5;

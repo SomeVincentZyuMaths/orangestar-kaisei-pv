@@ -7,13 +7,53 @@
 [![OpenCV](https://img.shields.io/badge/OpenCV-4e558f?logo=opencv&logoColor=white)](https://opencv.org)
 [![FFmpeg](https://img.shields.io/badge/FFmpeg-326637?logo=ffmpeg&logoColor=white)](https://ffmpeg.org)
 
-**[▶ 浏览器播放 V5.0](https://somevincentzyumaths.github.io/orangestar-kaisei-pv/)** · [成片截帧](#v51-成片截帧) · [场景设计与运镜](#场景设计与运镜) · [无字剧照](#无字剧照) · [历代封面](#历代封面) · [B站投稿简介](#b站投稿简介) · [本地启动](#v5-本地启动)
+**[▶ 播放 MV](https://somevincentzyumaths.github.io/orangestar-kaisei-pv/#mv)　·　[自由探索海边小镇](https://somevincentzyumaths.github.io/orangestar-kaisei-pv/#explore)**　·　[本地启动](#v6-本地启动) · [场景设计与运镜](#场景设计与运镜) · [无字剧照](#无字剧照) · [历代封面](#历代封面) · [B站投稿简介](#b站投稿简介)
 
-**Orangestar feat. 初音ミク · V5.1 编曲可视化 PV · 1080p / 60 fps**
+**Orangestar feat. 初音ミク · V6.0 编曲可视化 PV 与可漫游小镇 · 离线成片 1080p / 60 fps**
 
-![快晴 V5.1 正片 01:50，纸飞机掠过双帆与灯塔，下方是四语歌词、人声音高、三把吉他、贝斯、鼓和频谱](docs/preview/v5.1/film-flight.webp)
+[![快晴 V6.0 双入口，黄昏的红带灯塔与橙帆](docs/preview/v6/home.webp)](https://somevincentzyumaths.github.io/orangestar-kaisei-pv/)
 
-**01:50**，初音唱到「じゃない」。顺着中间的判定线往下看，薄荷色人声和金色主音吉他同时亮起。金线下方的蓝色虚线是晚一拍的回声。上图取自 V5.1 视频，在线播放器提供 V5.0 的实时演奏和合成回听。
+试着在 **02:29** 按下「走进这里」。歌词和谱面退去，风铃接过初音的旋律。抬头能看见吊灯后面的铁架和陶盆。穿过拱洞，沿蓝顶长阶一直下到海边。想听刚才那句，按右上角「回到 MV」，歌曲就从离开的那一秒接着唱。
+
+公开页默认播放合成回听。点「选取本地原曲」，选择约 4 分 24 秒的《快晴》初音ミク版，文件由浏览器在本机读取。已有原曲时，**MV 用原唱，散步用风铃、三把吉他与贝斯**。从片尾点「留在小镇」，会站在夕照的长椅旁，回听从头循环。
+
+## V6 小镇漫游
+
+| 从雨巷认路 | 坐渡船靠岸 |
+| --- | --- |
+| ![雨巷内打开地图，海边主路和山道环线通向同一座木栈桥](docs/preview/v6/plan.webp) | ![从小渡船越过水面，左边是双帆，前面是红带灯塔与守塔屋](docs/preview/v6/crossing.webp) |
+
+- **沿街去海边**　从雨巷走过风铃店、穿街拱廊、长椅和放晴广场，沿石阶往下，在靠右的木栈桥尽头乘船。单程约 16 秒，途中可以回望钟楼，也可以点「直接靠岸」。
+- **走上山再回来**　从风铃店和拱廊之间拐上山道，经花架露台下蓝顶长阶，绕回钟楼和码头。地图上的点和下方 12 个地标都能直接前往。
+- **随时回看**　点「回看此镜头」看一小段原运镜，风铃回听继续播放。回到 MV 时恢复原来的进度与播放或暂停状态。音量和静音设置在两种模式间共用。
+
+| 设备 | 行走与环视 | 其他操作 |
+| --- | --- | --- |
+| 键盘和鼠标 | WASD 移动，拖动环视，滚轮调整视角，Shift 快走 | 方向键前进、后退和转向，E 乘船或靠岸，Esc 关闭地图或停止回看 |
+| 触屏 | 左手摇杆行走，右手滑动环视 | 点左上角选地点或天气，横屏看全幅 |
+| MV | 空格播放或暂停，方向键前后跳 5 秒 | M 静音，F 全屏，右下角切换听法 |
+
+[小镇设计图和场景尺寸](<docs/V6 海边小镇与双模式规划.md>) · [地图与路线](src/v6/paths.js) · [步行与渡船](src/v6/walk.js) · [音频切换](src/v5/player.js)
+
+### 从同一个镜头走到背面
+
+| 00:32 · 金鱼风铃 | 01:02 · 雨巷 |
+| --- | --- |
+| ![玻璃罩前的内绘金鱼、铜结、振管与短册](docs/preview/v6/chime.webp) | ![沿街窗格、瓦檐、花盆和电线倒映在铺石上](docs/preview/v6/lane.webp) |
+
+玻璃罩直径缩到 16 厘米，同时把镜头推近，保持原来的画面占比。挂绳带动玻璃，振管与短册稍晚回摆。听到 00:32.60 的第三次重音，口沿的水珠落下。沿街的 16 栋店屋用了四种门面，瓦口下能看见檐槽和支架，窗后还有一排器皿。[玻璃与金鱼](src/v6/chime.js) · [街屋、树枝与电杆](src/v6/street.js)
+
+![01:41 放晴，纸飞机越过旗绳，四语歌词、初音音高线与器乐声部同步](docs/preview/v6/chorus.webp)
+
+**01:40 的「さよなら」**。光先滑过地面的罗盘，唱到「ら」时，天空从暖灰转成蓝色。旗绳下移后，白纸的折线留在天光里。片尾纸飞机从海上飞回来，会在同一根绳子前微微抬头，越过去再落回长椅。[飞行修正](src/v6/town.js) · [临海建筑与码头](src/v6/quay.js)
+
+| 02:29 · MV 里的花架 | 站在拱廊下抬头 |
+| --- | --- |
+| ![两盆一槽的藤花与灯具，海天线在中间](docs/preview/v6/loggia.webp) | ![从散步视角看花盆底部的木托板、铁斜撑与挂灯](docs/preview/v6/porch.webp) |
+| **山道上的小院** | **04:21 · 长椅** |
+| ![沿山道上行，百叶窗下是砖砌花池和花枝](docs/preview/v6/stairs.webp) | ![夕照打亮纸飞机折痕，纸翼重新停在长椅上](docs/preview/v6/plane.webp) |
+
+露台左边两只陶盆、右边一只长槽。藤从土里长出来，沿盆边翻下去，低灯挂在花架底下。回过头能看到柱廊和山道另一侧的屋顶。天气菜单提供檐雨、放晴、薄荷海、暮色、夕照五种光线。[花架剖面与藤蔓](src/v6/loggia.js) · [沿岸街景与山脊](src/v6/ward.js)
 
 ## B站投稿简介
 
@@ -61,6 +101,10 @@ GitHub 仓库 https://github.com/SomeVincentZyuMaths/orangestar-kaisei-pv
 </details>
 
 ## V5.1 成片截帧
+
+![快晴 V5.1 正片 01:50，纸飞机掠过双帆与灯塔，下方是四语歌词、人声音高、三把吉他、贝斯、鼓和频谱](docs/preview/v5.1/film-flight.webp)
+
+**01:50**，初音唱到「じゃない」。顺着中间的判定线往下看，薄荷色人声和金色主音吉他同时亮起。金线下方的蓝色虚线是晚一拍的回声。
 
 ### 唱完四个音，天就晴了
 
@@ -230,7 +274,42 @@ uv run --no-project --with pillow --with opencv-python-headless python -B script
 
 ## 观看和回听
 
-浏览器实时绘制 Three.js 场景和四语歌词。右下角可在风铃主旋律、三吉他与贝斯两种合成回听之间切换。想听初音ミク原唱，选「选取本地原曲…」并打开约 4 分 24 秒的同版录音。文件只在浏览器本地读取。[在线播放 V5.0](https://somevincentzyumaths.github.io/orangestar-kaisei-pv/) · [V4.7 成片](https://github.com/SomeVincentZyuMaths/orangestar-kaisei-pv/releases/tag/v4.7)
+浏览器实时绘制 Three.js 场景和四语歌词。右下角可在风铃主旋律、三吉他与贝斯两种合成回听之间切换。想听初音ミク原唱，选「选取本地原曲…」并打开约 4 分 24 秒的同版录音。文件只在浏览器本地读取。[在线播放 V6.0](https://somevincentzyumaths.github.io/orangestar-kaisei-pv/) · [V4.7 成片](https://github.com/SomeVincentZyuMaths/orangestar-kaisei-pv/releases/tag/v4.7)
+
+### V6 本地启动
+
+准备 Node.js 24、npm、curl、uv 和支持 WebGL 2 的浏览器。在仓库根目录构建与 GitHub Pages 相同的公开目录。首次构建需要下载 Three.js、Python 依赖和约 17 MB 的 V5 播放数据包，构建脚本会核对数据包的 SHA-256。V6 复用这套四语时间轴、谱面和两条合成回听，现场生成海湾、街区和全曲调色数据。
+
+```sh
+git clone https://github.com/SomeVincentZyuMaths/orangestar-kaisei-pv.git
+cd orangestar-kaisei-pv
+npm ci --prefix src/v3 --ignore-scripts --no-audit --no-fund
+node src/v5/build.mjs --town --public
+uv run --no-project python -B -m http.server 4186 --bind 127.0.0.1 --directory output/V6/V6.0/public
+```
+
+打开 [本地播放器](http://127.0.0.1:4186/) 或 [自由探索入口](http://127.0.0.1:4186/#explore)。两个地址会把对应的按钮放在前面，点击按钮开始。首次载入需要编译场景着色器。
+
+把同版录音放在 `music/快晴 - Orangestar,初音ミク.mp3`，即可直接生成原唱版。切换版本时先停止上面的服务。重看时只需最后一行。
+
+```sh
+node src/v5/build.mjs --town
+uv run --no-project python -B -m http.server 4186 --bind 127.0.0.1 --directory output/V6/V6.0/local
+```
+
+<details>
+<summary>导出 V6.0 成片与无字剧照</summary>
+
+在 Windows 上准备上述原唱版目录，以及 Chrome 或 Edge、硬件 AVC 编码器、FFmpeg 和 ffprobe。从仓库根目录运行，工作目录与输出目录放在同一个盘。
+
+```sh
+uv run --no-project --with pillow --with opencv-python-headless python -B src/v5.1/export.py D:/temp/codex/kaisei-print --town
+uv run --no-project --with pillow --with opencv-python-headless python -B src/v5.1/export.py D:/temp/codex/kaisei-stills --town --clean --stills 32,62,101.38,149,227.3,261.8
+```
+
+三份 MP4 共用同一条 15,859 帧的画面，分别配原唱、风铃主旋律与三吉他贝斯、三吉他与贝斯，写入 `output/V6/V6.0/`。静帧位于第二条命令工作目录下的 `stills/`，去掉 `--clean` 可保留歌词和谱面。[构建脚本](src/v5/build.mjs) · [导出脚本](src/v5.1/export.py) · [Pages 工作流](.github/workflows/pages.yml)
+
+</details>
 
 ### V5 本地启动
 

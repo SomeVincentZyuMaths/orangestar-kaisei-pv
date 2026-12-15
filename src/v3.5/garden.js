@@ -149,9 +149,10 @@ function maple(x,z,side,seed){
   }
   return g.geometry();
 }
-export function garden(scene,paint){
+export function garden(scene,paint,art){
   const plant=(x,y,z,s,seed,hero)=>{
     const g=new Drawing();
+    if(art && y>3.85)g.box(x,(3.4+y-.45)/2,z,.76,y-3.4-.45,.76,0x90857c,16);
     g.stem([x,y-.45,z],[x,y-.085,z],s*.245,s*.34,0xad8b7d,20,16);
     g.stem([x,y-.12,z],[x,y-.043,z],s*.365,s*.36,0xc39a87,20,16);
     g.stem([x,y-.04,z],[x,y-.033,z],s*.323,s*.323,0x5b585c,18);
@@ -163,12 +164,12 @@ export function garden(scene,paint){
     plant(x-.10,y-.68,z+.90,.65,31,false)];
   for(const [z,s,seed] of [[86,-1,32],[81,1,14],[72,-1,99],[65,1,27],[60,-1,65],[47,1,24]])
     plants.push(plant(streetX(z)+s*2.59,3.85,z,.73+(seed%4)*.08,seed,false));
-  for(const [x,z,s,seed] of [[-4.99,17.55,.90,88],[-5.14,12.3,1.11,31],[5.22,9.88,1.,61]])
+  if(!art)for(const [x,z,s,seed] of [[-4.99,17.55,.90,88],[-5.14,12.3,1.11,31],[5.22,9.88,1.,61]])
     plants.push(plant(x,3.98,z,s,seed,false));
   for(const [z,s,seed] of [[86,-1,47],[66,1,69],[48,-1,23],[22,1,58]]){
     const x=z<42?4.90:streetX(z)+s*2.75;
-    const mesh=new THREE.Mesh(maple(x,z,s,seed),paint);
+    const mesh=new THREE.Mesh((art?.maple??maple)(x,z,s,seed),paint);
     mesh.layers.enable(1);scene.add(mesh);plants.push(mesh);
   }
-  return {plants,bell:windBell(scene,paint)};
+  return {plants,bell:(art?.windBell??windBell)(scene,paint)};
 }

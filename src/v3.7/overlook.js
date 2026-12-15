@@ -160,7 +160,7 @@ function palmCrown(g,x,y,z,height,lean,seed,innerFronds){
     }
   }
 }
-export function buildOverlook(detail,innerFronds,architecture){
+export function buildOverlook(detail,innerFronds,architecture,town){
   const g=new Drawing(),rand=seeded(37251);
   porch(g);deck(g,architecture?.railing);
   // Sloped streets on both sides keep the water visible down the centre.
@@ -179,8 +179,9 @@ export function buildOverlook(detail,innerFronds,architecture){
   belvedere(g,12.3,-2.02,-14.0);
   const palms=architecture?.palms ?? [[-9.9,-4.50,-12.5,10.07,1.79,615],[8.2,-4.07,-17.45,9.17,-1.23,716],[-14.7,-4.8,-20.,7.03,.95,89],[6.72,-7.2,-29.,7.25,-.80,51]];
   for(const [x,y,z,h,lean,seed] of palms){
-    palmCrown(g,x,y,z,h,lean,seed,innerFronds);
+    (town?.hillPalm??palmCrown)(g,x,y,z,h,lean,seed,innerFronds);
   }
-  detail?.(g);
+  detail?.(g,town);
+  town?.hill(g);
   const geo=g.geometry();geo.rotateY(overlookYaw);geo.translate(...overlookAt);return geo;
 }

@@ -271,17 +271,18 @@ function terracePortal(g){
     palm(g,side*(8.7+1.1*side),-3+.7*side,3.02,side>0?9.4:7.9,401+side);
   }
 }
-export function village(){
+export function village(art){
   const sections=[];
   for(let i=0;i<8;i++){
     const z=42.7+i*7.36,angle=Math.atan(2.8*.138*Math.cos((z-45)*.138));
     for(const s of [-1,1]){
-      const geo=facade(s,7.07,[4.85,4.10,5.22,4.64,3.79][(i+(s>0?2:0))%5],i+(s>0?9:0));
+      const geo=(art?.facade??facade)(s,7.07,[4.85,4.10,5.22,4.64,3.79][(i+(s>0?2:0))%5],i+(s>0?9:0));
       geo.rotateY(angle);geo.translate(streetX(z),0,z);sections.push(geo);
     }
   }
   const street=new Drawing();
-  street.box(-2.50,deck-1.005,68.55,27,2.01,52,0x898797,15);
+  if(art)street.box(-2.50,deck-1.82,70.05,27,3.64,69.9,0x898797,15);
+  else street.box(-2.50,deck-1.005,68.55,27,2.01,52,0x898797,15);
   for(let z=44;z<96;z+=.52){
     for(const s of [-1,1]){
       const x=streetX(z)+s*2.82;
@@ -294,15 +295,20 @@ export function village(){
   bicycle(street,streetX(60.8)+2.54,60.8,0x557d81);
   for(const z of [44.7,59.0,73.0,88.1,102.6]){
     const x=streetX(z)-2.91,h=6.74+.49*Math.sin(z);
-    pole(street,x,z,h);
+    (art?.pole??pole)(street,x,z,h);
     if(prev)for(const dx of [-.70,0,.70])sag(street,[x+dx,deck+h-.14,z],[prev.x+dx,deck+prev.h-.14,prev.z],.58,.014,0x495568);
-    if(prev)sag(street,[x,deck+h-.92,z],[streetX(z-5)+3.5,deck+5.4,z-5],.43,.012,0x556071);
+    if(prev&&!art)sag(street,[x,deck+h-.92,z],[streetX(z-5)+3.5,deck+5.4,z-5],.43,.012,0x556071);
     prev={x,z,h};
   }
   // The chime hangs from a projecting timber bracket beneath the last eave.
   const [bx,by,bz]=bellAt;
   street.box(bx+1.24,by+.84,bz,2.65,.105,.125,wood,14);
   street.stem([bx+2.06,by+.26,bz],[bx+1.02,by+.80,bz],.057,.050,wood,7,14);
+  if(art){
+    art.alley(street);
+    sections.push(street.geometry());
+    return sections;
+  }
   // Glazed joinery in the two street elevations beside the paper.
   for(const [x,z,s] of [[-6.58,17.55,-1],[-6.2,8.50,-1],[6.2,7.90,1]]){
     for(const off of [-2.62,-.63,1.65]){

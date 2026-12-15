@@ -1,5 +1,8 @@
 uniform float clockTime, day, night, shower, mirrorPass;
 uniform vec3 sunDir, eye;
+#ifdef KAISEI_TOWN
+uniform float walking, motionTime;
+#endif
 uniform mat4 sunMatrix;
 uniform sampler2D shadowDepth;
 #ifdef KAISEI_38
@@ -17,12 +20,23 @@ vec3 displayRGB(vec3 x) {
 float luma(vec3 c) { return dot(c,vec3(.2126,.7152,.0722)); }
 
 // The four vocal onsets are 100.190 / 100.492 / 100.813 / 101.174 seconds.
-float release() { return smoothstep(101.153,101.195,clockTime); }
+float release() {
+  #ifdef KAISEI_TOWN
+  if(walking>.5)return day;
+  #endif
+  return smoothstep(101.153,101.195,clockTime);
+}
 float clearing() { return mix(.16*day,1.,release())*(1.-.91*night); }
 float wetness() {
+  #ifdef KAISEI_TOWN
+  if(walking>.5)return .93*shower;
+  #endif
   return max(.80*shower, .97*(1.-smoothstep(102.,142.,clockTime)));
 }
 float directAt(vec3 p) {
+#ifdef KAISEI_TOWN
+  if(walking>.5)return day*(1.-.90*night);
+#endif
 #ifdef KAISEI_38
   if(terraceView>.5){
     // A first sliver travels inland from the rail before the final syllable.

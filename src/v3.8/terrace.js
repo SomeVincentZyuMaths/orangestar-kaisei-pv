@@ -127,7 +127,7 @@ function archTrim(g){
   }
 }
 
-function backstreets(g){
+function backstreets(g,town){
   // The steep town opens onto water down the centre. Small parapets, cisterns
   // and stairs give the white roofs a readable scale against the horizon.
   const rand=seeded(3819);
@@ -168,7 +168,7 @@ function backstreets(g){
         const roof=y+h+.06;
         if((row+i)%3===1){
           const r=.30*w;
-          tiledDome(g,x,roof,z,r,blueTiles[(row+i)%blueTiles.length]);
+          (town?.smallDome??tiledDome)(g,x,roof,z,r,blueTiles[(row+i)%blueTiles.length]);
         }else{
           for(const sign of [-1,1]){
             g.box(x+sign*(w/2-.07),roof+.08,z,.12,.24,d,plaster);
@@ -225,12 +225,13 @@ function towerDetails(g){
   }
   balcony(g,-8.4,-.88,-3.42,3.97);
 }
-function terraceGarden(g){
+function terraceGarden(g,town){
   const rand=seeded(2119),leaf=[0x5b8175,0x6e977a,0x839e72],bloom=[0xa45475,0xc06c8d,0xcd8795,0xa45e86];
   // Bougainvillea follows the outer cheek of the stair, trailing over its
   // plaster. Clusters are denser at the free ends of the woody shoots.
   for(const [ox,oy,oz,size] of [[-2.55,.04,-3.12,.76],[4.21,.04,-2.83,1.00],
     [-4.2,-2.05,-10.2,1.14],[5.84,-3.08,-13.85,.82],[-5.62,-4.6,-17.4,.72]]){
+    if(town)town.potSupport(g,ox,oy,oz,size);
     const rad=.32*size;
     if(oy<0){
       g.box(ox,oy-.07,oz,.74*size,.14,.68*size,0xbcb7a7);
@@ -262,7 +263,7 @@ function terraceGarden(g){
     }
   }
 }
-export function detailOverlook(g){archTrim(g);backstreets(g);towerDetails(g);terraceGarden(g);}
+export function detailOverlook(g,town){archTrim(g);backstreets(g,town);towerDetails(g);terraceGarden(g,town);}
 
 export function terraceShadow(renderer,scene){
   const focus=new THREE.Vector3(overlookAt[0]+1,overlookAt[1]-.65,overlookAt[2]-5);

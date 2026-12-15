@@ -140,7 +140,8 @@ const v4=x=>({value:x}),vec=()=>v4(new THREE.Vector4());
 const bellTimes=[31.36,32.24,32.60],shoreTimes=[228.16,228.96,229.32];
 
 export async function scoreScene(scene,lines,bands,printScore=true){
-  const [base,music]=await Promise.all([baseScore(scene,lines,bands),readArrangement()]);
+  const lip=scene?.getObjectByName('chime-lip');
+  const [base,music]=await Promise.all([baseScore(scene,lines,bands,Boolean(lip)),readArrangement()]);
   const engraved=printScore?(music.engraved??={...engrave(music.data,music.frames,music.hz),legend:legend()}):null;
   const u={...base.uniforms,scoreAtlas:v4(engraved?.atlas),scoreLabels:v4(engraved?.legend),scoreRows:v4(engraved?.rows??0),
     ensembleTime:v4(0),ensembleSpace:v4(0),ensembleVisible:v4(1),
@@ -177,8 +178,11 @@ export async function scoreScene(scene,lines,bands,printScore=true){
       const age=t-bellTimes[2],amount=ease(bellTimes[0]-.74,bellTimes[2]-.04,t)*(1-ease(.40,.48,age));
       bead.visible=amount>.01;
       if(bead.visible){
-        const fall=Math.max(0,age),r=(.018+.010*ease(bellTimes[0]-.1,bellTimes[2],t))*amount;
-        bead.position.set(bellAt[0]-.125+.035*fall,bellAt[1]-.158-4.905*fall*fall,bellAt[2]+.14);
+        const fall=Math.max(0,age),r=(.018+.010*ease(bellTimes[0]-.1,bellTimes[2],t))*amount*(lip ? .18 : 1);
+        if(lip){
+          lip.getWorldPosition(bead.position);
+          bead.position.y-=r+4.905*fall*fall;
+        }else bead.position.set(bellAt[0]-.125+.035*fall,bellAt[1]-.158-4.905*fall*fall,bellAt[2]+.14);
         bead.scale.set(r,r*(1.30+fall*2),r);
       }
     }

@@ -122,6 +122,18 @@ void main(){
   vec2 wallUV=vec2(P.x+P.z*.71,P.y+.26*P.z);
   float mineral=wash(wallUV*1.05), porous=noise2(wallUV*17.);
   float film=0., rough=.77, relief=.004*(mineral-.5);
+  #ifdef KAISEI_TOWN
+  if(abs(materialKind-15.)<.35 && geom.y>.7){
+    stone=true;
+    base*=.81+.34*wash(P.xz*4.);
+  }
+  if(abs(materialKind-14.)<.35){
+    vec2 grain=vec2(P.x+P.z,P.y)*vec2(39.,2.1);
+    float stripe=wash(grain+2.*wash(grain*.15));
+    base*=.75+.51*stripe;
+    relief+=.005*(stripe-.5);
+  }
+  #endif
   #ifdef KAISEI_37
   if(abs(materialKind-33.)<.4){
     #ifdef KAISEI_38
@@ -141,7 +153,11 @@ void main(){
     film=wetness()*max(smoothstep(.39,.64,basin),.9*longPool)*(1.-.48*joint);
     vec2 cell=P.xz*1.12,ringXY=fract(cell)-.5;
     ringXY-=(vec2(hash21(floor(cell)),hash21(floor(cell)+5.2))-.5)*.48;
+    #ifdef KAISEI_TOWN
+    float age=fract(motionTime*.75+hash21(floor(cell)+18.));
+    #else
     float age=fract(clockTime*.75+hash21(floor(cell)+18.));
+    #endif
     float r=length(ringXY), ripple=exp(-95.*abs(r-age*.45))*(1.-age)*shower;
     base*=1.+(slab-.5)*.115+(grain-.5)*.068;
     base=mix(base,vec3(.42,.46,.46),joint*.31);
@@ -263,7 +279,19 @@ void main(){
   vec3 ambient=mix(bounce,skyFill,hemi)*(1.-roof*.72)*(1.-.23*nearBase);
   ambient+=vec3(.048,.047,.040)*clear*(1.-roof);
 #ifdef KAISEI_33
+  #ifdef KAISEI_TOWN
+  col=albedo*ambient+daylightBRDF(albedo,n,view,rough,sun*mix(2.18,1.36,walking));
+  if(walking>.5 && (materialKind<.5||abs(materialKind-13.)<.4||abs(materialKind-9.)<.4)){
+    vec2 side=vec2(abs(n.x)>.5?P.z:P.x,P.y);
+    float salt=wash(side*vec2(1.6,.64)+wash(side*.36));
+    float grit=noise2(side*32.);
+    float tide=(1.-smoothstep(.04,1.25,P.y))*(.34+.66*salt);
+    col*=1.+.17*(salt-.54)+.049*(grit-.5);
+    col=mix(col,col*vec3(.63,.74,.75),tide);
+  }
+  #else
   col=albedo*ambient+daylightBRDF(albedo,n,view,rough,sun*2.18);
+  #endif
 #else
   col=albedo*ambient+daylightBRDF(albedo,n,view,rough,sun*2.55);
 #endif
@@ -378,7 +406,13 @@ void main(){
   }
   #endif
   #ifdef RAIN_TERRACE
+  #ifdef KAISEI_TOWN
+  if(terraceView>.5 && shower>.001)col=mix(col,rainSurface(col,porchPoint(P),n,view,ink,materialKind,visibility),smoothstep(0.,.44,shower));
+  if(abs(materialKind-24.)<.4)col+=linearRGB(ink)*(.44+.86*(1.-clear));
+  if(abs(materialKind-47.)<.4 && distance(P,overlookCentre)<6.)col+=vec3(.54,.20,.04);
+  #else
   if(terraceView>.5)col=rainSurface(col,porchPoint(P),n,view,ink,materialKind,visibility);
+  #endif
   #endif
   float coverage=1.;
   #ifdef KAISEI_38

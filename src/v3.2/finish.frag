@@ -54,6 +54,9 @@ void main(){
 #ifdef KAISEI_34
   macro*=.69*smoothstep(.22,.80,pixel.a);
 #endif
+  #ifdef KAISEI_TOWN
+  macro*=1.-walking;
+  #endif
   if(macro>.001){
     float focusDistance=dot(planeAt-eye,-cameraBasis[2]);
     float distanceToLens=-point.z;
@@ -77,7 +80,11 @@ void main(){
   if(pixel.a>.8 && dot(normal,normal)>1.e-16 && point.z>-105.)
     colour*=ambientContact(uv,point,normalize(normal));
   #ifdef RAIN_TERRACE
+  #ifdef KAISEI_TOWN
+  if(terraceView>.5 && shower>.001)colour=mix(colour,rainLens(colour,sceneColor,uv,vec2(aspectRatio,1.),-point.z),smoothstep(0.,.44,shower));
+  #else
   if(terraceView>.5)colour=rainLens(colour,sceneColor,uv,vec2(aspectRatio,1.),-point.z);
+  #endif
   #endif
   // A soft shoulder retains the shape of white plaster and wet highlights.
   float peak=max(colour.r,max(colour.g,colour.b));

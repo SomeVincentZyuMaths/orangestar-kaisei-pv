@@ -1,10 +1,10 @@
-name: Publish Kaisei V5
+name: Publish Kaisei V6
 on:
   push:
     branches: [main]
     paths:
       - 'src/**'
-      - 'docs/preview/v5/paper-flight.webp'
+      - 'docs/preview/v6/beacon.webp'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -26,7 +26,8 @@ jobs:
         with:
           node-version: 24
       - run: npm ci --prefix src/v3 --ignore-scripts --no-audit --no-fund
-      - run: node src/v5/build.mjs --public --out _site
+      - run: python -m pip install uv
+      - run: node src/v5/build.mjs --town --public --out _site
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site

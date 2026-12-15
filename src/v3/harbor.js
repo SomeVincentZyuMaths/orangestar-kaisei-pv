@@ -1,6 +1,7 @@
 import {Drawing, seeded} from './geometry.js';
 
-const rand=seeded(190817), pick=a=>a[Math.floor(rand()*a.length)], TAU=Math.PI*2;
+let rand=seeded(190817);
+const pick=a=>a[Math.floor(rand()*a.length)], TAU=Math.PI*2;
 const chalk=0xf9f1dd, milk=0xfff7e6, stone=0xe5ded0, blue=0x638b9b, ink=0x365768;
 const lime=[0xfff8eb,0xf5ecdc,0xffefd9,0xeae8ee,0xf5eadc,0xfff4df];
 const terracotta=[0xee9a74,0xfaac81,0xea926f,0xd08372,0xf4af8c];
@@ -345,12 +346,13 @@ export function boat(g,x,z,scale,slant) {
   }
 }
 
-function coast(g){
+function coast(g,town){
   const edge=x=>-26-4*(1-Math.exp(-x*x/220))-Math.max(0,Math.abs(x)-26)*.62+1.2*Math.sin(x*.15);
   const height=(x,row)=>{
     const e=edge(x);
     const slope=1-Math.exp(-x*x/72);
     const farHill=Math.sin(x*.076)+.40*Math.sin(x*.157);
+    if(town)return town.ground(x,row,e,slope,farHill);
     return [[x,-.38,e-2.8],[x,.16,e-.25],[x,.18+1.10*slope,e+3.22],[x,.2+1.62*slope,e+10],
       [x,2.38,6],[x,2.78,31],[x,4.18+farHill*1.4,46],[x,8.+farHill*2.85,63],[x,6.+farHill*1.75,88]][row];
   };
@@ -361,6 +363,7 @@ function coast(g){
   }
   for(let i=-5;i<=5;i++){
     const x=i*8.1+Math.sin(i*3.2)*2.3;
+    if(town && x<13)continue;
     house(g,x,3.2+Math.sin(x*.076)*.85,42+Math.cos(i*2.61)*2.9,4.6+rand()*2.2,3.4+rand()*2.5,4.8,false);
   }
 }
@@ -382,10 +385,17 @@ function cypress(g,x,y,z,height,seed) {
   }
 }
 
-export function buildHarbor(detailedSurfaces=false,seaward=false,carveBench=null,headlands=null) {
+// Lower the bunting below the paper silhouette through the sung farewell.
+export const pennantDrop=town=>town ? 2.64 : 0;
+export function buildHarbor(detailedSurfaces=false,seaward=false,carveBench=null,headlands=null,town=null) {
+  if(town)rand=seeded(190817);
   const g=new Drawing(), floor=3.4;
   g.detailedSurfaces=detailedSurfaces; g.seaward=seaward;
-  coast(g);
+  coast(g,town);
+  const home=(...args)=>{
+    house(...args);
+    town?.front(...args);
+  };
   // A shaded arcade above a salt-white stairway and the sea.
   g.box(0,1.55,15.1,41,3.70,40,0xdbd5c7,2);
   for(const z of [20,29.7])for(const x of [-14.8,-7.4,0,7.4,14.8])
@@ -415,12 +425,13 @@ export function buildHarbor(detailedSurfaces=false,seaward=false,carveBench=null
       const x=s*(9.5+k*7.55+rand()*1.2),z= -3.6-row*9+rand()*1.9;
       if(s===1 && k===0 && row===2)continue;
       const low=s===1 && k===0 && row===0;
-      house(g,x,row===0?3.40:2.63,z,4.4+rand()*1.5,low?2.94:3.5+rand()*3.0,3.7+rand()*1.6);
+      const streetX=town && k===0 ? s*Math.max(10.35,Math.abs(x)) : x;
+      home(g,streetX,row===0?3.40:2.63,z,4.4+rand()*1.5,low?2.94:3.5+rand()*3.0,3.7+rand()*1.6);
     }
   }
   tower(g,10.4,2.63,-21,1.13);
-  for(let i=0;i<2;i++)house(g,-15+i*7,3.4,12,5.7,4.1+i,5.5);
-  house(g,13.8,3.4,13,5.6,4.2,4.8);
+  for(let i=0;i<2;i++)home(g,-15+i*7,3.4,12,5.7,4.1+i,5.5);
+  home(g,13.8,3.4,13,5.6,4.2,4.8);
   const bench=[-3.74,16.0];
   if(carveBench)carveBench(g,...bench);
   else{
@@ -428,12 +439,21 @@ export function buildHarbor(detailedSurfaces=false,seaward=false,carveBench=null
     g.box(bench[0],4.19,bench[1],3.07,.18,.90,0xf0dfc7);
   }
   for(const [x,z,h,lean,seed] of [[-7,-1.7,9.7,1.5,62],[7.3,-9.8,7.65,1.25,53],[-16,-18,7.1,.95,87],[20,4,8.6,1.3,80],[-24,-24,7.6,.95,22],[17,-28,6.0,.7,4]])
-    palm(g,x,z> -5?3.4:2.62,z,h,lean,seed);
+    (town?.palm??palm)(g,x,z> -5?3.4:2.62,z,h,lean,seed);
   hydrangeas(g,-3.73,3.40,18.32,5);hydrangeas(g,3.72,3.40,17.5,32);
   hydrangeas(g,-4.96,3.40,12.2,20);
   // A string between two real posts above the steps.
-  for(const s of [-1,1])g.stem([s*5.28,3.22,-2.1],[s*5.28,9.94,-2.1],.060,.040,0x879799,9);
-  const rope=x=>9.18+.025*x*x;
+  const top=9.94-pennantDrop(town);
+  for(const s of [-1,1]){
+    const foot=y=>[s*5.28,y,-2.1];
+    g.stem(foot(3.22),foot(top),.060,.040,0x879799,9);
+    if(town){
+      g.stem(foot(top-.17),foot(top+.01),.059,.064,0x4f6c70,9);
+      g.stem(foot(top),foot(top+.108),.074,.026,0xd89a52,9);
+      g.stem(foot(4.15),foot(4.43),.108,.078,0x355064,9);
+    }
+  }
+  const rope=x=>9.18-pennantDrop(town)+.025*x*x;
   for(let i=0;i<32;i++){const x=-5.28+i*10.56/32,n=x+10.56/32;g.stem([x,rope(x),-2.1],[n,rope(n),-2.1],.020,.020,ink,5);}
   if(headlands)headlands(g);
   else simpleHeadlands(g,seaward);
@@ -441,6 +461,7 @@ export function buildHarbor(detailedSurfaces=false,seaward=false,carveBench=null
     const rng=seeded(343);
     for(let k=0;k<64;k++){
       const x=(rng()-.5)*161,z=47+rng()*18;
+      if(town && x>-61 && x<11)continue;
       const ground=4.12+(z-47)*.20+Math.sin(x*.076)*1.3;
       cypress(g,x,ground-1.0,z,2.2+rng()*3.6,330+k);
     }
@@ -456,6 +477,7 @@ export function buildHarbor(detailedSurfaces=false,seaward=false,carveBench=null
     if(i%2===0)for(const dx of [-.93,.93])g.stem([4.2+dx,-.45,z],[4.2+dx,.88,z],.085,.076,0x9b9785,7);
   }
   for(let i=0;i<4;i++){const z=-25.44-i*1.64;g.box(4.2,.31,z,2.17,.29,1.61,0xcda98c,4);}
+  town?.quayside(g);
   return g.geometry();
 }
 

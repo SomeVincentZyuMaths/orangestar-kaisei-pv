@@ -1,4 +1,4 @@
-// Build the V5 site using only the source tree, Three.js and the release pack.
+// The V5 player and V6 town share the verified score, font and audio pack.
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
@@ -13,6 +13,8 @@ import { writeSpectrum } from '../v3.6/spectrum.mjs';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '../..');
 const args = process.argv.slice(2);
+const town = args.includes('--town');
+const edition = town ? 'V6/V6.0' : 'V5/V5.0';
 const audio = path.join(root, 'music/快晴 - Orangestar,初音ミク.mp3');
 const packName = 'kaisei-v5-data.json.gz';
 const packURL = 'https://github.com/SomeVincentZyuMaths/orangestar-kaisei-pv/releases/download/v5.0/' + packName;
@@ -54,23 +56,34 @@ async function build() {
   const localPack = argument('--pack');
   const bytes = localPack ? await readFile(localPack) : execFileSync('curl',
     ['-fsSL', '--retry', '3', packURL], { maxBuffer: 48 * 1024 * 1024, windowsHide: true });
-  if (!localPack && checksum(bytes) !== digest) throw Error('V5 data checksum mismatch');
+  if ((!localPack || town) && checksum(bytes) !== digest) throw Error('V5 data checksum mismatch');
   const data = JSON.parse(gunzipSync(bytes));
   const local = !args.includes('--public') && existsSync(audio);
   // Keep the public directory physically separate from the local recording.
-  const destination = argument('--out') || path.join(root, 'output/V5/V5.0', local ? 'local' : 'public');
+  const destination = argument('--out') || path.join(root, 'output', edition, local ? 'local' : 'public');
   if (!local && existsSync(path.join(destination, 'original.mp3'))) throw Error('Choose a clean public directory');
   const three = argument('--three-dir');
   run(process.execPath, ['src/v3/render.mjs', '--web-dir', destination, '--version', '4.2',
-    '--coda-world-plate', '--rain-terrace', ...(three ? ['--three-dir', three] : [])]);
+    '--coda-world-plate', '--rain-terrace', ...(town ? ['--summer-bay', '--town'] : []), ...(three ? ['--three-dir', three] : [])]);
   for (const name of media) await writeFile(path.join(destination, name), Buffer.from(data[name], 'base64'));
   for (const name of ['index.html', 'player.css', 'player.js', 'glass.js', 'score.js', 'header.js']) {
     await copyFile(path.join(here, name), path.join(destination, name));
   }
-  await copyFile(path.join(root, 'docs/preview/v5/paper-flight.webp'), path.join(destination, 'paper-flight.webp'));
+  const cover = town ? 'v6/beacon.webp' : 'v5/paper-flight.webp';
+  await copyFile(path.join(root, 'docs/preview', cover), path.join(destination, 'paper-flight.webp'));
   if (local) await copyFile(audio, path.join(destination, 'original.mp3'));
-  await writeFile(path.join(destination, 'edition.json'), JSON.stringify({ local }));
-  console.log('V5 site:', destination);
+  if (town) {
+    for (const file of ['explore.js', 'atlas.js', 'town.css']) {
+      await copyFile(path.join(here, '../v6', file), path.join(destination, file));
+    }
+    for (const file of ['grade.js', 'grade.glsl']) {
+      await copyFile(path.join(here, '../v5.1', file), path.join(destination, file));
+    }
+    run('uv', ['run', '--no-project', '--with', 'pillow', '--with', 'opencv-python-headless',
+      'python', '-B', 'src/v5.1/export.py', destination, '--color-only']);
+  }
+  await writeFile(path.join(destination, 'edition.json'), JSON.stringify({ local, town }));
+  console.log(edition, 'site:', destination);
 }
 
 const work = argument('--prepare');

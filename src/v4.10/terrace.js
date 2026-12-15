@@ -11,10 +11,10 @@ export const palms=[
   [13.8,-7.2,-28.,8.18,-.80,51]
 ];
 
-function harbourLamp(g,x,y,z){
+function harbourLamp(g,x,y,z,rod=1.95){
   const turn=(low,high,base,top,ink,kind=46,sides=16)=>
     g.stem([x,y+low,z],[x,y+high,z],base,top,ink,sides,kind);
-  turn(.47,1.95,.012,.012,bronze);
+  turn(.47,rod,.012,.012,bronze);
   turn(.42,.49,.046,.021,brass);
   turn(.34,.43,.095,.069,bronze);
   turn(.312,.35,.128,.117,brass);
@@ -81,9 +81,10 @@ export function innerFronds(g,x,y,z,rand){
   }
 }
 
-export function detailOverlook(g){
-  village(g);
-  harbourLamp(g,-1.98,2.19,2.40);
+export function detailOverlook(g,town){
+  village(g,town);
+  if(town)town.planters(g,harbourLamp);
+  else harbourLamp(g,-1.98,2.19,2.40);
   // Shuttered windows under the eaves facing the terrace.
   for(const z of [-4.58,-6.46]){
     g.box(-6.15,.79,z,.09,1.60,1.03,0xabb6b2);
@@ -97,6 +98,7 @@ export function detailOverlook(g){
   }
   g.stem([-6.07,1.87,-3.54],[-6.07,-.7,-3.54],.054,.052,0x667579,10);
   for(let k=0;k<13;k++)g.box(-6.09,1.88,-3.7-k*.32,.33,.14,.105,0x846858);
+  if(town)return;
   const rand=seeded(410);
   for(const side of [-1,1])creeper(g,side,rand);
 }

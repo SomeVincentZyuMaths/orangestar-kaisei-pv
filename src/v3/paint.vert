@@ -1,6 +1,11 @@
 attribute vec3 pigment;
 attribute float surface;
+#ifdef KAISEI_TOWN
+uniform float motionTime;
+#define clockTime motionTime
+#else
 uniform float clockTime;
+#endif
 uniform float wind;
 uniform mat4 sunMatrix;
 varying vec3 P;
@@ -13,7 +18,19 @@ varying vec3 objectPoint;
 #endif
 void main() {
   vec3 p=position;
-#ifdef RAIN_TERRACE
+#ifdef KAISEI_TOWN
+  // Moving fittings and vines have dedicated IDs. Only their pigments are
+  // shared with the static rocks and shrubs of the headland.
+  if(surface>55.5 && surface<57.5){
+    float swing=sin(clockTime*1.68)+.26*sin(clockTime*2.86);
+    p.x+=.021*max(0.,18.38-p.y)*swing;
+  }
+  if(surface>57.5 && surface<60.5){
+    float tip=smoothstep(0.,1.85,18.51-p.y);
+    p.x+=.061*tip*sin(clockTime*1.63+p.z*.77+p.y*.65);
+    p.z+=.033*tip*cos(clockTime*1.42+p.x*.4);
+  }
+#elif defined(RAIN_TERRACE)
   if(surface>45.5 && surface<47.5){
     float swing=sin(clockTime*1.68)+.26*sin(clockTime*2.86);
     p.x+=.021*max(0.,19.24-p.y)*swing;
@@ -45,8 +62,13 @@ void main() {
     p.x+=max(0.,p.y)*.034*sin(bob*.83+.29);
   }
   if(surface>7.5 && surface<8.5){
-    p.x+=.052*sin(clockTime*1.65+p.y*.81+p.z*.27)*(.5+wind);
-    p.z+=.036*cos(clockTime*1.5+p.x*.77+p.y*.35)*(.5+wind);
+    #ifdef KAISEI_TOWN
+    float weight=.013;
+    #else
+    float weight=.052;
+    #endif
+    p.x+=weight*sin(clockTime*1.65+p.y*.81+p.z*.27)*(.5+wind);
+    p.z+=weight*.6923*cos(clockTime*1.5+p.x*.77+p.y*.35)*(.5+wind);
   }
   if(surface>4.5 && surface<5.5){
     float hang=clamp((9.18+.025*p.x*p.x-p.y)*1.43,0.,1.);
@@ -57,5 +79,9 @@ void main() {
   vec4 world=modelMatrix*vec4(p,1.);
   P=world.xyz; N=normalize(mat3(modelMatrix)*normal);
   ink=pigment; materialKind=surface; sunCoord=sunMatrix*world;
+  #ifdef KAISEI_TOWN
+  if(surface>55.5 && surface<57.5)materialKind-=10.;
+  if(surface>57.5 && surface<60.5)materialKind=surface<58.5?8.:(surface<59.5?45.:0.);
+  #endif
   gl_Position=projectionMatrix*viewMatrix*world;
 }

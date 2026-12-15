@@ -5,6 +5,7 @@ import {makeGrade} from './grade.js';
 
 export async function composite(world, timing) {
   const [data, grade] = await Promise.all([readScore(), makeGrade(world)]);
+  if (timing.cleanScene) return time => grade(time, null);
   const ink = document.createElement('canvas');
   ink.width = 1920;
   ink.height = 1080;

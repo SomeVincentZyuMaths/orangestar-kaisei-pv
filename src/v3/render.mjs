@@ -176,6 +176,12 @@ if(annotated && argv.includes('--coda-world-plate')){
   fixedFiles.set('/plate-base.js',path.join(here,'../v4.5/world.js'));
 }
 const summerBay=annotated && argv.includes('--summer-bay');
+const town=argv.includes('--town');
+if(town){
+  if(!summerBay || !argv.includes('--rain-terrace'))throw Error('V6 requires summer bay and rain terrace');
+  for(const name of ['town.js','loggia.js','street.js','quay.js','paths.js','chime.js','walk.js','ward.js'])
+    fixedFiles.set('/'+name,path.join(here,'../v6',name));
+}
 if(summerBay){
   for(const name of ['channel.js','channel.glsl'])
     fixedFiles.set('/'+name,path.join(here,'../v5.1',name));
@@ -211,7 +217,8 @@ if(webDir){
     if(!/\.(js|frag|vert|glsl)$/.test(url))continue;
     await copyFile(source,path.join(webDir,url.slice(1)));
   }
-  await copyFile(path.join(threeBuild,'../LICENSE'),path.join(webDir,'three/LICENSE.txt'));
+  const license=path.join(threeBuild,'LICENSE.txt');
+  await copyFile(existsSync(license)?license:path.join(threeBuild,'../LICENSE'),path.join(webDir,'three/LICENSE.txt'));
   process.exit(0);
 }
 const mime={'.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.glsl':'text/plain','.frag':'text/plain','.vert':'text/plain','.ttf':'font/ttf','.mp3':'audio/mpeg','.png':'image/png','.webp':'image/webp'};
@@ -287,7 +294,7 @@ async function handle(req,res) {
     if(name==='/job'){reply(res,200,JSON.stringify(job),'application/json');return;}
     if(name==='/timing.json'){
       const visualCredit=value('--visual-credit',defaultCredit);
-      reply(res,200,JSON.stringify({lines,version,rainTerrace,summerBay,cleanScene,visualCredit}),'application/json');return;
+      reply(res,200,JSON.stringify({lines,version,rainTerrace,summerBay,cleanScene,visualCredit,town}),'application/json');return;
     }
     const file=fixedFiles.get(name);if(!file){reply(res,404);return;}
     await access(file);res.setHeader('Content-Type',mime[path.extname(file)]||'application/octet-stream');

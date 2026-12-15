@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import {buildWaterfront} from './shore.js';
-import {buildPennants} from './harbor.js';
+import {buildPennants,pennantDrop} from './harbor.js';
 import {village} from './village.js';
 import {garden} from './garden.js';
 import {cloudVolume} from './lighting.js';
@@ -100,12 +100,15 @@ export async function makeFilm(w,h,timings,sharedRenderer){
     resolution:{value:new THREE.Vector2(w,h)},volumeNoise:{value:cloudVolume()},planeAt:{value:plane.position},
     backdrop:{value:background.texture},sceneColor:{value:painting.texture},sceneDepth:{value:painting.depthTexture},
     focusDistance:{value:1},focusStrength:{value:0}};
+  if(timings.town)u.motionTime=u.clockTime;
   const paint=new THREE.ShaderMaterial({uniforms:u,vertexShader:vert,fragmentShader:include(frag),
     defines:{CEL:0,KAISEI_33:1,KAISEI_35:1,...(full?{KAISEI_36:1}:{}),...(ensemble?{KAISEI_40:1}:{}),...(annotated?{KAISEI_42:1}:{})},side:THREE.DoubleSide});
-  for(const geo of [buildWaterfront(),...village()]){
+  const town=timings.town?await import('./town.js'):null;
+  if(town)paint.defines.KAISEI_TOWN=1;
+  for(const geo of town?town.streetBlocks():[buildWaterfront(),...village()]){
     const mesh=new THREE.Mesh(geo,paint);mesh.layers.enable(1);scene.add(mesh);
   }
-  const plants=garden(scene,paint);
+  const plants=garden(scene,paint,town);
   const arrangement=full?await (await import('./score-scene.js')).scoreScene(scene,timings.lines,reprise?160:80,!vocalScore):null;
   if(arrangement)Object.assign(u,arrangement.uniforms);
   const shadowMaterial=new THREE.MeshBasicMaterial({side:THREE.DoubleSide});
@@ -124,6 +127,7 @@ export async function makeFilm(w,h,timings,sharedRenderer){
   renderer.setRenderTarget(null);scene.overrideMaterial=null;shadowMaterial.dispose();
   plane.geometry=foldPlane();plane.material=paint;plane.layers.enable(1);scene.add(plane);
   const pennants=new THREE.Mesh(buildPennants(),paint);pennants.layers.enable(1);scene.add(pennants);
+  pennants.position.y=-pennantDrop(town);
   const rain=rainField(scene,u),flights=wingTraces(scene,full);
   const screenCamera=new THREE.Camera(),quad=new THREE.PlaneGeometry(2,2);
   function pass(fragment){
@@ -147,7 +151,9 @@ export async function makeFilm(w,h,timings,sharedRenderer){
   }
   const flowers=V(...flowerAt),bell=V(...bellAt);
   function draw(t,output=null){
-    fly(plane,t);frameCamera(camera,t,plane);flights(t);plants.bell(t);titles.beforeScene(t,camera);
+    fly(plane,t);frameCamera(camera,t,plane);
+    if(town)town.chimeCamera(camera,t);
+    flights(t);plants.bell(t);titles.beforeScene(t,camera);
     u.clockTime.value=t;
     const cues=arrangement?.frame(t,u);
     if(!cues){
@@ -160,8 +166,11 @@ export async function makeFilm(w,h,timings,sharedRenderer){
     u.tanFov.value=Math.tan(THREE.MathUtils.degToRad(camera.fov/2));
     const macro=t>=80.55&&t<90.32;
     const focus=cues?(cues.focus??plane.position):macro?(t<84.61?flowers:bell):plane.position;
+    const macroBell=town&&((t>=28.93&&t<41.91)||t>=80.55);
+    if(macroBell&&cues?.focus)focus.copy(bell);
     u.focusDistance.value=aim.copy(focus).sub(camera.position).dot(camera.getWorldDirection(forward));
     u.focusStrength.value=cues?cues.strength:macro?.95:.72*ease(90.32,90.9,t)*(1-ease(95.9,98.,t));
+    if(macroBell)u.focusStrength.value=1.23;
     if(annotated&&t<16.76){u.focusDistance.value=3.55+.5*ease(1.2,15.,t);u.focusStrength.value=.36;}
     captureReflection(camera.position.z>1.8?3.4:.01);
     view(camera);renderer.setRenderTarget(background);renderer.clear();renderer.render(sky,screenCamera);

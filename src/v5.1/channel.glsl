@@ -9,7 +9,11 @@ vec3 channelSky(vec3 col,vec3 ray){
 }
 
 vec3 channelWater(vec3 col,vec2 p,vec3 ray,vec3 n,vec2 slope,float px,float dist,float shore,float bed){
+  #ifdef KAISEI_TOWN
+  float t=motionTime;
+  #else
   float t=clockTime;
+  #endif
   float along=abs(p.x)-65.;
   vec2 bank=vec2(along/45.,(p.y+57.+.18*along)/9.7);
   float a=atan(bank.y,bank.x);

@@ -24,6 +24,8 @@
 !/src/**/*.frag
 !/src/**/*.html
 !/src/v5/*.css
+!/src/v6/*.css
+!/docs/preview/v6/*.webp
 !/.github/workflows/pages.yml
 !/src/*.py
 !/src/pyproject.toml

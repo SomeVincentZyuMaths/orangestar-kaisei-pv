@@ -46,6 +46,8 @@ def render(args, options):
            '--fps', str(FPS), '--three-dir', str(args.data/'three'), '--score-dir', str(args.data),
            '--spectrum-file', str(args.data/'spectrum.bin'), '--grade-dir', str(args.work/'color'),
            '--work-dir', str(args.work/'render')]
+    if args.town:
+        cmd.append('--town')
     subprocess.run(cmd + options, cwd=ROOT, check=True)
 
 
@@ -82,13 +84,15 @@ def render_part(args, start, stop):
 def mux(args, parts):
     cuts = args.work / 'cuts.ffconcat'
     cuts.write_text('ffconcat version 1.0\n' + ''.join(f'file {p.name}\n' for p in parts), encoding='ascii')
-    OUTPUT.mkdir(parents=True, exist_ok=True)
+    output = ROOT / 'output/V6/V6.0' if args.town else OUTPUT
+    version = '6.0' if args.town else '5.1'
+    output.mkdir(parents=True, exist_ok=True)
     for title, audio in [('三吉他与贝斯纯合成回听', args.data/'strings.m4a'),
                          ('Miku 风铃主旋律与三吉他贝斯回听', args.data/'bells.m4a'),
                          ('全片', AUDIO)]:
-        name = f'快晴 V5.1 - {title}'
+        name = f'快晴 V{version} - {title}'
         temp = args.work / (name + '.mp4')
-        dest = OUTPUT / temp.name
+        dest = output / temp.name
         codec = ['-c:a', 'aac', '-b:a', '320k'] if audio == AUDIO else ['-c:a', 'copy']
         subprocess.run(['ffmpeg', '-v', 'error', '-nostdin', '-y', '-f', 'concat', '-safe', '1',
                         '-i', str(cuts), '-i', str(audio), '-map', '0:v:0', '-map', '1:a:0',
@@ -112,16 +116,26 @@ def mux(args, parts):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('work', type=Path)
-    parser.add_argument('--data', type=Path, default=LOCAL)
+    parser.add_argument('--town', action='store_true', help='Render the connected V6 town')
+    parser.add_argument('--clean', action='store_true', help='Capture stills without lyrics and score')
+    parser.add_argument('--color-only', action='store_true', help='Write colour data for the website')
+    parser.add_argument('--data', type=Path)
     parser.add_argument('--stills', help='Comma-separated song times in seconds')
     parser.add_argument('--sample', type=float, nargs=2, metavar=('START', 'END'))
     parser.add_argument('--resume', action='store_true', help='Reuse verified reels of the same source revision')
     args = parser.parse_args()
     args.work = args.work.resolve()
-    args.data = args.data.resolve()
+    default_data = ROOT / 'output/V6/V6.0/local' if args.town else LOCAL
+    args.data = (args.data or default_data).resolve()
+    if args.color_only:
+        prepare_color(args.work)
+        return
     prepare_color(args.work/'color')
     if args.stills:
-        render(args, ['--stills', args.stills, '--still-dir', str(args.work/'stills')])
+        options = ['--stills', args.stills, '--still-dir', str(args.work/'stills')]
+        if args.clean:
+            options.append('--clean-scene')
+        render(args, options)
         return
     if args.sample:
         render_part(args, *(round(t*FPS) for t in args.sample))
@@ -135,7 +149,7 @@ def main():
     cuts = [0, round(87.90*FPS), round(169.01*FPS), FRAMES]
     for start, stop in zip(cuts, cuts[1:]):
         parts.append(render_part(args, start, stop))
-        print(f'V5.1 {stop}/{FRAMES}   {time.monotonic()-begin:.1f} s', flush=True)
+        print(f'{stop}/{FRAMES}   {time.monotonic()-begin:.1f} s', flush=True)
     mux(args, parts)
 
 

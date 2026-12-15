@@ -10,6 +10,8 @@ const trackOptions = trackMenu.querySelectorAll('[role=menuitemradio]');
 const duration = Number(progress.max);
 const recordings = {bells: './bells.m4a', strings: './strings.m4a'};
 let current, audio, score, glass, pending, playbackFrame, idleTimer, messageTimer;
+let town, grade, bookmark;
+const loading = new Map();
 let ready = false, stopped = false, preview = true;
 
 function clock(value) {
@@ -36,7 +38,7 @@ function failure(error) {
 function showControls() {
   clearTimeout(idleTimer);
   app.classList.remove('quiet');
-  if (trackMenu.hidden && !preview && audio && !audio.ended) {
+  if (trackMenu.hidden && !preview && audio && !audio.ended && !town?.panelOpen()) {
     idleTimer = setTimeout(() => app.classList.add('quiet'), audio.paused ? 3000 : 1700);
   }
 }
@@ -44,6 +46,10 @@ function draw(time) {
   if (stopped || !ready) return;
   try {
     const t = Math.min(duration, time);
+    if (town?.active) {
+      town.paint(grade);
+      return;
+    }
     glass(t, score(t));
     progress.value = t;
     progress.style.setProperty('--fill', (100 * t / duration) + '%');
@@ -57,8 +63,8 @@ function update() {
   // The media clock owns both image layers, even after a stalled tab or seek.
   playbackFrame = 0;
   if (preview || !ready || stopped) return;
-  draw(audio.currentTime);
-  if (!audio.paused) playbackFrame = requestAnimationFrame(update);
+  draw(pending?.destination?.position ?? audio.currentTime);
+  if (town?.active || !audio.paused) schedule();
 }
 function schedule() {
   if (!playbackFrame) playbackFrame = requestAnimationFrame(update);
@@ -67,11 +73,16 @@ function reveal() {
   if (!preview) return;
   preview = false;
   app.classList.remove('cover');
+  town?.update(false);
+  if (town && !town.active && !recordings.original && !recordings.custom && current === 'bells') {
+    notice('正在播放风铃回听，右下角可选取本地原曲。');
+  }
   draw(audio.currentTime);
   showControls();
 }
 function syncUI() {
   const playing = !audio.paused;
+  town?.update(audio.ended);
   app.classList.toggle('playing', playing);
   toggle.setAttribute('aria-label', playing ? '暂停' : '播放');
   showControls();
@@ -96,7 +107,7 @@ async function play() {
   }
 }
 function pauseOrPlay() {
-  if (!ready) return;
+  if (!ready || pending?.destination) return;
   if (audio.paused) play();
   else audio.pause();
 }
@@ -159,7 +170,48 @@ function dismissTrackMenu(event) {
 document.addEventListener('click', dismissTrackMenu);
 document.addEventListener('focusin', dismissTrackMenu);
 
-async function changeTrack(id, file) {
+function loadRecording(id) {
+  if (recordings[id].startsWith('blob:')) return Promise.resolve(recordings[id]);
+  if (!loading.has(id)) {
+    loading.set(id, fetch(recordings[id]).then(async response => {
+      if (!response.ok) throw Error(response.status);
+      recordings[id] = URL.createObjectURL(await response.blob());
+      return recordings[id];
+    }).finally(() => loading.delete(id)));
+  }
+  return loading.get(id);
+}
+
+// A mode transition owns its destination and clock even when the previous
+// recording is still loading. The old media element never plays over the new one.
+function enterTown() {
+  if (!ready || stopped || town.active) return;
+  const fromHome = preview || (audio.ended && !pending?.destination);
+  bookmark = fromHome ? null : pending?.destination ?? {position: audio.currentTime, playing: !audio.paused};
+  const position = bookmark?.position ?? 0;
+  const shot = fromHome && audio.ended ? 261.7 : position;
+  showTrackMenu(false);
+  town.toggle(true, shot, bookmark);
+  history.replaceState(null, '', '#explore');
+  reveal();
+  schedule();
+  changeTrack('bells', null, {position, playing: true});
+  const hint = matchMedia('(pointer:coarse)').matches ? '左手拖动摇杆走路，右手滑动环视' : 'WASD 行走 · 拖动环视 · 滚轮拉近 · Shift 快走';
+  notice('风铃回听  /  ' + hint, 4500);
+}
+
+function returnToFilm() {
+  if (!town.active) return;
+  const id = recordings.custom ? 'custom' : recordings.original ? 'original' : 'bells';
+  const resume = bookmark ?? {position: 0, playing: true};
+  town.toggle(false);
+  history.replaceState(null, '', '#mv');
+  draw(resume.position);
+  changeTrack(id, null, resume);
+  notice(id === 'bells' ? '当前为风铃回听，可在音轨菜单选取本地原曲。' : '原曲 · 初音ミク', 2400);
+}
+
+async function changeTrack(id, file, destination) {
   const candidate = new Audio();
   if (pending) {
     if (pending.src.startsWith('blob:') && !Object.values(recordings).includes(pending.src)) {
@@ -169,11 +221,30 @@ async function changeTrack(id, file) {
     pending.load();
   }
   pending = candidate;
+  if (destination) {
+    candidate.destination = destination;
+    audio.pause();
+    trackButton.disabled = toggle.disabled = progress.disabled = true;
+  }
   candidate.preload = 'auto';
   let url = recordings[id];
   const abandon = message => {
     pending = null;
     if (file) URL.revokeObjectURL(url);
+    if (destination) {
+      trackButton.disabled = toggle.disabled = progress.disabled = false;
+      if (town.active) {
+        audio.loop = false;
+        town.toggle(false);
+        history.replaceState(null, '', '#mv');
+        draw(bookmark?.position ?? 0);
+        if (bookmark?.playing) play();
+      } else {
+        audio.loop = false;
+        seek(destination.position);
+        if (destination.playing) play();
+      }
+    }
     notice(message, 6500);
   };
   // A plain static server may not implement byte ranges. Load each selected
@@ -181,11 +252,8 @@ async function changeTrack(id, file) {
   if (file) url = URL.createObjectURL(file);
   else if (!url.startsWith('blob:')) {
     try {
-      const response = await fetch(url);
-      if (!response.ok) throw Error(response.status);
-      const bytes = await response.blob();
+      url = await loadRecording(id);
       if (pending !== candidate) return;
-      url = recordings[id] = URL.createObjectURL(bytes);
     } catch {
       if (pending === candidate) abandon('音频加载失败，请选择其他音轨或重新加载页面。');
       return;
@@ -201,8 +269,8 @@ async function changeTrack(id, file) {
       abandon('请选取约 4:24 的《快晴》初音ミク版录音。');
       return;
     }
-    const resume = audio && !audio.paused;
-    const position = audio?.currentTime ?? 0;
+    const resume = destination ? destination.playing : audio && !audio.paused;
+    const position = destination?.position ?? audio?.currentTime ?? 0;
     const previous = audio;
     audio = candidate;
     pending = null;
@@ -217,9 +285,12 @@ async function changeTrack(id, file) {
       if (recordings.custom) URL.revokeObjectURL(recordings.custom);
       trackMenu.querySelector('[value=custom]').hidden = false;
       recordings.custom = url;
+      if (el('choose-original')) el('choose-original').textContent = '已选原曲 · 更换';
     }
     displayTrack(id);
-    notice('');
+    if (!destination) notice('');
+    audio.loop = Boolean(town?.active);
+    if (ready) trackButton.disabled = toggle.disabled = progress.disabled = false;
     setVolume();
     audio.currentTime = Math.min(position, audio.duration);
     audio.onplay = audio.onpause = audio.onended = () => { if (audio === candidate) syncUI(); };
@@ -235,7 +306,8 @@ function enable() {
   if (ready || !audio || !glass || stopped) return;
   ready = true;
   start.disabled = toggle.disabled = progress.disabled = false;
-  el('prompt').textContent = '播放全曲';
+  el('prompt').textContent = town ? '播放 MV' : '播放全曲';
+  town?.ready();
 }
 function fullScreen() {
   const action = document.fullscreenElement ? document.exitFullscreen() : app.requestFullscreen?.();
@@ -251,7 +323,7 @@ function mute() {
 }
 
 toggle.onclick = start.onclick = pauseOrPlay;
-el('stage').onclick = () => { if (trackMenu.hidden) pauseOrPlay(); };
+el('stage').onclick = () => { if (trackMenu.hidden && !town?.active) pauseOrPlay(); };
 el('sound').onclick = mute;
 el('expand').onclick = fullScreen;
 if (!document.fullscreenEnabled) el('expand').hidden = true;
@@ -278,8 +350,10 @@ app.onpointermove = app.onpointerdown = app.onfocusin = showControls;
 document.addEventListener('visibilitychange', () => { if (!document.hidden) schedule(); });
 document.addEventListener('keydown', event => {
   if (event.ctrlKey || event.altKey || event.metaKey || !ready || !trackMenu.hidden || event.target === trackButton) return;
+  if (pending?.destination) return;
   if (event.code === 'Space' && event.target.tagName === 'BUTTON') return;
   if (event.code === 'Space') pauseOrPlay();
+  else if (town?.active && event.code.startsWith('Arrow')) return;
   else if (event.code === 'ArrowLeft') seek(audio.currentTime - 5);
   else if (event.code === 'ArrowRight') seek(audio.currentTime + 5);
   else if (event.code === 'KeyM') mute();
@@ -296,8 +370,15 @@ async function json(file) {
 }
 async function init() {
   const [edition, timing] = await Promise.all([json('edition.json'), json('timing.json')]);
+  if (edition.town) {
+    const {mountTown} = await import('./explore.js');
+    town = mountTown({clock, enter: enterTown, leave: returnToFilm, local: edition.local});
+    trackMenu.querySelector('[value=custom] span').textContent = '本地原曲';
+    timing.town = timing.summerBay = true;
+  }
   if (edition.local) {
     recordings.original = './original.mp3';
+    if (town) loadRecording('bells').catch(() => {});
     trackMenu.querySelector('[value=original]').hidden = false;
   }
   trackButton.disabled = false;
@@ -311,7 +392,8 @@ async function init() {
   world.canvas.addEventListener('webglcontextlost', () => failure(Error('WebGL context lost')));
   score = makeScore(el('score'), timing.lines, data);
   el('prompt').textContent = '准备放映…';
-  const compose = makeGlass(world, harbourHeight);
+  if (town) grade = await (await import('./grade.js')).makeGrade(world, harbourHeight);
+  const compose = makeGlass(world, harbourHeight, grade);
   // Warm the rain, terrace, flying type, sea and reflections while off stage.
   for (const t of [60, 50, 94, 101.3, 103.5, 142, 260, 2]) {
     await new Promise(requestAnimationFrame);

@@ -15,7 +15,12 @@ uniform float overlookYaw;
 float cloudDensity(vec3 p,float cover) {
   float h=(p.y-1.25)/1.60;
   float profile=smoothstep(-.02,.16,h)*(1.-smoothstep(.32,1.,h));
-  vec3 q=p*vec3(.095,.142,.096)+vec3(.19-clockTime*.00055,.34,.71+clockTime*.00019);
+  #ifdef KAISEI_TOWN
+  float drift=motionTime;
+  #else
+  float drift=clockTime;
+  #endif
+  vec3 q=p*vec3(.095,.142,.096)+vec3(.19-drift*.00055,.34,.71+drift*.00019);
   vec3 shape=texture(volumeNoise,q).rgb;
   float erosion=texture(volumeNoise,q*2.81+vec3(.21,.57,.38)).g;
   float edge=shape.r-.16*(1.-shape.g)-.095*(1.-erosion)+.12*profile;
@@ -26,6 +31,9 @@ float cloudDensity(vec3 p,float cover) {
 }
 float cloudThreshold() {
   float split=.35*smoothstep(100.48,101.15,clockTime)+.65*smoothstep(101.15,101.72,clockTime);
+  #ifdef KAISEI_TOWN
+  if(walking>.5)split=day;
+  #endif
   return mix(.346,.535,split*(1.-.78*night));
 }
 vec3 skyColour(vec3 dir) {
@@ -66,8 +74,13 @@ vec3 skyColour(vec3 dir) {
   // sphere avoids stretching the last samples of the overhead cloud layer.
   float azimuth=atan(dir.x,-dir.z);
   vec2 bearing=vec2(sin(azimuth),cos(azimuth));
-  float distant=wash(bearing*3.15+vec2(clockTime*.0031,1.8));
-  float scallop=wash(bearing*15.6+vec2(4.6,clockTime*.004));
+  #ifdef KAISEI_TOWN
+  float drift=motionTime;
+  #else
+  float drift=clockTime;
+  #endif
+  float distant=wash(bearing*3.15+vec2(drift*.0031,1.8));
+  float scallop=wash(bearing*15.6+vec2(4.6,drift*.004));
   float top=.055+.165*smoothstep(.35,.72,distant)+.036*(scallop-.5);
   #ifdef KAISEI_38
   if(terraceView>.5)top=.049+.23*top+.016*(noise2(bearing*47.+1.9)-.5);
@@ -162,6 +175,9 @@ vec3 seaColour(vec3 dir,float dist) {
   #endif
   vec2 p=eye.xz+dir.xz*min(dist,3200.);
   float clear=clearing(),t=clockTime;
+  #ifdef KAISEI_TOWN
+  t=motionTime;
+  #endif
   float footprint=max(length(dFdx(p)),length(dFdy(p)));
   vec2 warp=vec2(noise2(p*.062+vec2(.018*t,1.)),noise2(p*.085+vec2(3.,-.022*t)))*2.7;
   vec2 g=waveSlope(p+warp,vec2(.42,.908),.092,.041,.17*t,footprint)
@@ -307,7 +323,11 @@ void main(){
   if(dir.y>0.)col=channelSky(col,dir);
   #endif
   #ifdef RAIN_TERRACE
+  #ifdef KAISEI_TOWN
+  if(terraceView>.5&&shower>.001)col=mix(col,rainHorizon(col,dir),smoothstep(0.,.44,shower));
+  #else
   if(terraceView>.5)col=rainHorizon(col,dir);
+  #endif
   #endif
   gl_FragColor=vec4(arcadeMist(col,dir,240.),0.);
 }

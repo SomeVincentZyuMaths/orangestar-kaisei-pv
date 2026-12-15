@@ -3,12 +3,14 @@ import {bellAt,flowerAt,streetX,weather,ease} from './direction.js';
 
 // Beads hang at the gutter or leaf tip, detach under gravity and leave a
 // widening ring at the same world position when they reach the paving.
-function roofDrops(scene){
+function roofDrops(scene,hasChime){
   const [fx,fy,fz]=flowerAt,[bx,by,bz]=bellAt;
   const sources=[[fx-.23,fy+.24,fz+.18,2.6],[fx+.31,fy+.065,fz-.12,3.37],
     [bx+.41,by+.77,bz+.06,2.84],[bx-.095,by-.154,bz+.15,4.12],
     [streetX(64.6)-1.17,6.37,64.6,2.23],[streetX(64.0)+1.08,6.14,64,1.89],
     [streetX(62.9)-.32,6.53,62.9,3.05],[streetX(77.6)-1.65,6.12,77.6,2.7]];
+  // The miniature bell now owns its own bead. Keep the other drip phases.
+  if(hasChime)sources[3]=[bx+.54,by+.77,bz-.29,4.12];
   const mat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,
     vertexShader:`varying vec3 n,v;void main(){vec4 world=modelMatrix*instanceMatrix*vec4(position,1.);
       n=normalize(mat3(modelMatrix)*mat3(instanceMatrix)*normal);v=normalize(cameraPosition-world.xyz);
@@ -44,7 +46,7 @@ function roofDrops(scene){
   };
 }
 
-export async function scoreScene(scene,lines,expectedBands=80){
+export async function scoreScene(scene,lines,expectedBands=80,hasChime=false){
   const response=await fetch('./spectrum.bin');
   if(!response.ok)throw Error('Missing audio spectrum');
   const bytes=await response.arrayBuffer(),view=new DataView(bytes);
@@ -55,7 +57,7 @@ export async function scoreScene(scene,lines,expectedBands=80){
   const map=new THREE.DataTexture(levels,bands,1,THREE.RedFormat);
   map.minFilter=map.magFilter=THREE.NearestFilter;map.generateMipmaps=false;map.needsUpdate=true;
   const uniforms={spectrumMap:{value:map},reading:{value:0},twilight:{value:0},filmFade:{value:1}};
-  const drops=scene?roofDrops(scene):null,focus=new THREE.Vector3();
+  const drops=scene?roofDrops(scene,hasChime):null,focus=new THREE.Vector3();
   const lyricRuns=[];
   for(const line of lines){
     const prev=lyricRuns.at(-1);
