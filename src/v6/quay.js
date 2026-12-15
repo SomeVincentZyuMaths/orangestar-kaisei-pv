@@ -1,14 +1,14 @@
 import * as THREE from 'three';
 import {Drawing,seeded} from './geometry.js';
 import {rope} from './surfaces.js';
-import {climb,promenade,segments,jet,ferryPier,ferryPosition} from './paths.js';
+import {climb,promenade,segments,jet,jetEntry,ferryPier,towerPier,ferryPosition} from './paths.js';
 
 const tau=Math.PI*2;
 const stone=0xd8c8ac,cap=0xf9efd9,blue=0x406879,iron=0x375361,oak=0xae7552;
 export function ground(x,row,e,slope,hill){
   const cut=Math.max(0,Math.min(1,(Math.abs(x+26)-35)/15));
   // Keep the land behind the seawall and under the street and west stair.
-  const edge=x< -28?Math.max(-26,e):e;
+  const edge=Math.max(-26-Math.max(0,x-34)*1.2,e);
   return [[x,-.38,edge-2.8],[x,.16,edge-.25],[x,.18+1.1*slope,edge+3.22],
     [x,.2+1.62*slope,edge+10],[x,2.38,6],[x,2.78,31],
     [x,3.07+cut*(1.11+hill*1.4),46],[x,3.1+cut*(4.9+hill*2.85),63],
@@ -131,7 +131,18 @@ export function hillPalm(g,x,y,z,h,lean,seed){
 }
 
 function walkway(g,path,width,rails){
-  for(const {a,b,length,at} of segments(path)){
+  const spans=segments(path);
+  for(const [index,span] of spans.entries()){
+    const {a,b,length,ux,uz,at}=span;
+    // Meet both handrails on the angle bisector at a turn. Squared ends
+    // would run across the inner corner and leave a gap on the outside.
+    const miter=other=>other?(other.ux*uz-other.uz*ux)/(1+ux*other.ux+uz*other.uz):0;
+    const start=miter(spans[index-1]),end=miter(spans[index+1]);
+    function rail(t,w,h){
+      const along=w*((1-t)*start+t*end);
+      const [x,y,z]=at(t,w,h);
+      return [x+along*ux,y,z+along*uz];
+    }
     const steps=Math.max(1,Math.ceil(Math.abs(a[1]-b[1])/.165));
     const posts=Math.ceil(length/1.35);
     for(let j=0;j<steps;j++){
@@ -148,12 +159,21 @@ function walkway(g,path,width,rails){
     }
     for(const side of rails){
       const w=side*(width-.082);
+      // Fill each half of the outer landing right up to the mitred post.
+      for(const t of [0,1]){
+        const edge=side*width;
+        if((t?end:-start)*edge<=0)continue;
+        const inner=at(t,0),corner=at(t,edge),outer=rail(t,edge,0);
+        g.tri(inner,corner,outer,cap,2,[0,1,0]);
+        g.quad(corner,outer,[outer[0],-.22,outer[2]],[corner[0],-.22,corner[2]],stone,13);
+      }
       for(let i=0;i<=posts;i++){
         const t=i/posts;
-        g.stem(at(t,w,-.11),at(t,w,.87),.044,.038,iron,7);
-        g.stem(at(t,w,.846),at(t,w,.899),.055,.052,0xb8814e,8);
+        if(index&&i===0)continue;
+        g.stem(rail(t,w,-.22),rail(t,w,.87),.044,.038,iron,7);
+        g.stem(rail(t,w,.846),rail(t,w,.899),.055,.052,0xb8814e,8);
       }
-      for(const h of [.31,.83])g.stem(at(0,w,h),at(1,w,h),.034,.034,iron,7);
+      for(const h of [.31,.83])g.stem(rail(0,w,h),rail(1,w,h),.034,.034,iron,7);
     }
   }
   for(const [x,y,z] of path.slice(1,-1))g.stem([x,-.16,z],[x,y+.008,z],width*.76,width*.76,stone,16);
@@ -224,6 +244,7 @@ export function quayside(g){
   for(let j=0;j<5;j++){
     const z=-28.5-j*3.44;
     for(const sign of [-1,1]){
+      if(sign>0&&j<2)continue;
       const x=4.2+sign*1.04;
       g.stem([x,-.46,z],[x,.98,z],.112,.092,0x7f614c,9,4);
       for(let n=0;n<4;n++)g.stem([x,.68+n*.044,z],[x,.723+n*.044,z],.117,.116,0xc1a576,8);
@@ -292,6 +313,28 @@ function launch(){
 export function landing(scene,paint){
   const g=new Drawing();
   walkway(g,ferryPier,1.06,[-1,1]);
+  // Finish the stairs on a level landing. Join the ends of the old quay
+  // ropes to its handrails, leaving the width of the stair open.
+  const [x,y,z]=towerPier;
+  g.box(x,y-.12,z,2.21,.24,2.25,stone,39);
+  // The keeper's shaded porch has a short timber walk along the water.
+  for(let i=0;i<39;i++){
+    const px=24.8+.22*i;
+    g.box(px,1.801,-103.16,.214,.118,1.98,i%3?0xb48b68:0xc6976d,4);
+  }
+  g.box(29,1.62,-102.31,8.59,.27,.16,oak,4);
+  for(let i=0;i<7;i++){
+    const px=24.78+1.4*i;
+    g.stem([px,-.44,-102.34],[px,2.51,-102.34],.097,.078,oak,9,4);
+    g.stem([px,2.45,-102.34],[px,2.54,-102.34],.091,.091,iron,8);
+    if(i<6)rope(g,t=>[px+t*1.4,2.39-.18*Math.sin(Math.PI*t),-102.34],9,.022,0xceaf81);
+  }
+  for(const sign of [-1,1]){
+    for(const end of [-1,1])g.stem([x+sign*.93,-.43,z+end*.93],[x+sign*.93,y-.09,z+end*.93],.088,.083,oak,8,4);
+    const end=sign<0?5.6:9.5,head=jetEntry+sign*.978;
+    g.stem(jet(head,2),jet(head,2,2.62),.032,.032,iron,8);
+    for(const h of [2.19,2.57])rope(g,u=>jet(end+(head-end)*u,2,h-.16*u*(1-u)),8,.014,iron);
+  }
   for(let i=0;i<16;i++){
     const a=jet(2.82+2.16*i,-1.99),b=jet(4.98+2.16*i,-1.99);
     g.stem(a,[a[0],2.59,a[2]],.041,.039,iron,8);

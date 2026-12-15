@@ -99,7 +99,7 @@ export function headlands(g) {
   }
 }
 
-function station(g) {
+function station(g, jetEntry) {
   // A light keeper's cottage on a wider landing, with a low stone return
   // behind the lantern so its red band is readable throughout the bank.
   cottage(g,29.7,1.88,-106.7,5.8,2.85,0);
@@ -163,10 +163,12 @@ function station(g) {
     for(let j=0;j<24;j++) g.stem(ring(tau*j/24),ring(tau*(j+1)/24),.074,.074,j%6<2?ivory:0xff5526,7,37);
   }
   for (let s=1.7;s<53;s+=1.95) {
+    if (jetEntry && Math.abs(s-jetEntry)<.95) continue;
     if (s>11 && s<23) continue;
     const post=(at,h)=>[14+.92*at+.784,h,-100-.392*at+1.84];
     g.stem(post(s,1.86),post(s,2.61),.032,.032,slate,8,36);
     if(s+1.95>11 && s<12) continue;
+    if(jetEntry && Math.abs(s+1.95-jetEntry)<.95) continue;
     for (const h of [2.19,2.57])
       rope(g,u=>post(s+1.95*u,h-.30*u*(1-u)),8,.014,slate,36);
   }
@@ -192,9 +194,9 @@ function shoreGroves(g,rand) {
   }
 }
 
-export function fitOut(bay, paint) {
+export function fitOut(bay, paint, jetEntry) {
   const g = new Drawing();
-  station(g);
+  station(g,jetEntry);
   const rand = seeded(13044);
   shoreGroves(g,seeded(3214));
   // A stepped fishing village on the opposite shore breaks up the skyline.

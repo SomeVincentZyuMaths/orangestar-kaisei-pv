@@ -176,7 +176,12 @@
 }
 @media (any-pointer:coarse) {
   #stick { display: block; }
-  .walking #notice { max-width: 71vw; text-align: center; bottom: 34vh; }
+  #v5.walking #notice {
+    max-width: 80vw;
+    text-align: center;
+    bottom: max(32dvh, 192px);
+    font-size: 13px;
+  }
 }
 @media (max-width: 820px), (max-height: 540px) {
   #trip { bottom: 74px; }
@@ -192,6 +197,9 @@
   #v5.town.cover { background-position: 62% center; }
   #open-sky span { display: none; }
   #trip { left: auto; right: 3vw; transform: none; flex-direction: column; align-items: end; }
+}
+@media (max-width: 380px) {
+  #walk-tools .pill, #return { padding-inline: 8px; gap: 4px; }
 }
 @media (max-height: 520px) {
   #trip { bottom: 6px; }

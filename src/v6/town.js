@@ -13,6 +13,7 @@ export {chimeCamera,windBell} from './chime.js';
 export {maple} from './street.js';
 export {planters,hill,potSupport,smallDome} from './loggia.js';
 export {hillPalm} from './quay.js';
+export {jetEntry} from './paths.js';
 
 let blocks,port;
 export function harbour(){

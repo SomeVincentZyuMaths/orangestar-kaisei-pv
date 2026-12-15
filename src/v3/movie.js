@@ -125,7 +125,7 @@ async function harbourFilm(w,h,timings,sharedRenderer,includeBay=true) {
   if(terrace)porchLight=terraceArt.terraceShadow(renderer,scene);
   if(terrace&&(includeBay||summer)){
     bay=(await import('./coast.js')).createBay(paint,Boolean(summer));
-    if(summer)summer.fitOut(bay,paint);
+    if(summer)summer.fitOut(bay,paint,town?.jetEntry);
     scene.add(bay.group);harbor.visible=offshore.visible=overlook.visible=false;
     const sun=new THREE.Vector3(-.25,.267,-.94).normalize(),focus=new THREE.Vector3(11,3,-99);
     const extent=summer?80:45, pixels=summer && h>500 ? 4096 : 2048;

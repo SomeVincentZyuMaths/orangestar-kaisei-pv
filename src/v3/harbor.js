@@ -474,7 +474,10 @@ export function buildHarbor(detailedSurfaces=false,seaward=false,carveBench=null
   for(let i=0;i<8;i++) {
     const z=-32-i*1.65;g.box(4.2,.31,z,2.17,.29,1.61,0xcda98c,4);
     for(let s of [-1,1])g.stem([4.2+s*.88,.453,z],[4.2+s*.88,.460,z],.033,.033,0x797d79,8);
-    if(i%2===0)for(const dx of [-.93,.93])g.stem([4.2+dx,-.45,z],[4.2+dx,.88,z],.085,.076,0x9b9785,7);
+    if(i%2===0)for(const dx of [-.93,.93]){
+      if(town&&i===0&&dx>0)continue;
+      g.stem([4.2+dx,-.45,z],[4.2+dx,.88,z],.085,.076,0x9b9785,7);
+    }
   }
   for(let i=0;i<4;i++){const z=-25.44-i*1.64;g.box(4.2,.31,z,2.17,.29,1.61,0xcda98c,4);}
   town?.quayside(g);

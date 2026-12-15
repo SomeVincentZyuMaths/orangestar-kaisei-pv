@@ -1,4 +1,4 @@
-import {landmarks,landmark,climb,promenade,terrace,curveX,lane,jet,ferryPier} from './paths.js';
+import {landmarks,landmark,climb,promenade,terrace,curveX,lane,jet,ferryPier,keeperWalk} from './paths.js';
 
 // The chart looks along the street, with the harbour to the right. Its paths,
 // dots and live bearing all use the same ground coordinates as the walker.
@@ -68,7 +68,7 @@ function chart(ctx){
   const high=climb.slice();
   for(let v=9;v>-57;v--)high.push(terrace(v< -16.55?curveX(v):.53,0,v));
   high.push(...promenade);
-  const pier=[jet(0),jet(34)];
+  const pier=[jet(0),jet(10.6),...keeperWalk];
   for(const [nodes,colour] of [[roads,'#d06b41'],[high,'#347666'],[pier,'#be6c41'],[ferryPier,'#be6c41']]){
     const points=nodes.map(project);
     line(points,'#c7b690',10);
